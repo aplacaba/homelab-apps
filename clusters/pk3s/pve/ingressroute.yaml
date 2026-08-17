@@ -5,7 +5,7 @@ metadata:
   namespace: pve
 spec:
   entryPoints:
-    - web
+    - websecure
   routes:
     - kind: Rule
       match: Host(`pve.local`)
@@ -14,3 +14,5 @@ spec:
           port: 8006
           scheme: https
           serversTransport: pve-tls
+  tls:
+    secretName: pve-local-tls
