@@ -1,0 +1,66 @@
+# Flux image automation for cl2actual: a new X.Y.Z release within ~1 (minor
+# and patch, never a major) is committed to main and rolls out on the next sync.
+# All three objects live here because the ImageRepository's pull secret must be
+# in its own namespace and Setters only reads ImagePolicies in the automation's
+# namespace. The automation pushes through the flux-system GitRepository
+# (cross-namespace sourceRef; allowed because the FluxInstance is not
+# multitenant). actual-http-api is not automated: it must match Actual's version.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: cl2actual
+  namespace: cl2actual
+spec:
+  image: ghcr.io/aplacaba/cl2actual
+  interval: 5m
+  # Private package; same token as the Deployment's imagePullSecrets.
+  secretRef:
+    name: ghcr-pull
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: cl2actual
+  namespace: cl2actual
+spec:
+  imageRepositoryRef:
+    name: cl2actual
+  # Only full release tags. CI also pushes the moving tags X.Y, main and
+  # sha-<short>, which must never be selected.
+  filterTags:
+    pattern: '^\d+\.\d+\.\d+$'
+  policy:
+    semver:
+      range: '~1'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: cl2actual
+  namespace: cl2actual
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      messageTemplate: |-
+        cl2actual: deploy {{ range .Changed.Changes }}{{ .NewValue }}{{ end }}
+
+        Automated by ImageUpdateAutomation {{ .AutomationObject }}.
+        {{ range .Changed.Changes -}}
+        {{ .OldValue }} -> {{ .NewValue }}
+        {{ end -}}
+    push:
+      branch: main
+  update:
+    path: ./clusters/pk3s/cl2actual
+    strategy: Setters

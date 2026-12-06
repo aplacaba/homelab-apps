@@ -121,8 +121,16 @@ Upgrade notes:
 Neither Flux nor its operator is synced by Flux:
 
 - `flux-instance.yaml` (repo root, outside `./clusters/pk3s`) declares distribution `2.10.x` and
-  the four components. It was created with `kubectl apply -f flux-instance.yaml`. The operator
-  re-renders the controllers every hour (`fluxcd.controlplane.io/reconcileEvery: "1h"`).
+  six components: source, kustomize, helm, notification, image-reflector and image-automation.
+  It was created with `kubectl apply -f flux-instance.yaml`, and changes to it (components,
+  version) are applied the same way. The operator re-renders the controllers every hour
+  (`fluxcd.controlplane.io/reconcileEvery: "1h"`).
+- The image controllers were added on 2026-12-06 for cl2actual's release automation (see
+  [cl2actual.md](cl2actual.md#image-updates)). `multitenant: false` means no controller runs with
+  `--no-cross-namespace-refs`, which that setup relies on. Apply a new component **before**
+  merging manifests that use its CRDs, or the root Kustomization fails its dry run.
+- The sync key `flux-system/flux-ssh-key` is a homelab-apps deploy key with **write** access
+  (`flux@pk3s`), so image-automation-controller can push to `main`.
 - The operator is a plain Helm release (`helm -n flux-system list` shows `flux-operator`, default
   values, CRDs in templates).
 
