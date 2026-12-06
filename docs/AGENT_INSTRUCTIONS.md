@@ -90,6 +90,7 @@ Each app directory is one of two shapes. A **Helm app** has `namespace.yaml`, `h
 | `forgejo-runner` | CI runner with a DinD sidecar | — | [forgejo.md](forgejo.md) |
 | `windshift` | Work management (Jira alternative) | public `windshift.watchtoken.org` only | [windshift.md](windshift.md) |
 | `nextcloud` | File sync with MariaDB and Redis | LAN `sync.local`, public `sync.watchtoken.org` | [nextcloud.md](nextcloud.md) |
+| `cl2actual` | Bank-statement importer for Actual Budget, plus actual-http-api | LAN `cl2actual.local` only (no auth) | [cl2actual.md](cl2actual.md) |
 | `koito`, `multi-scrobbler` | Scrobble archive and the bridge that feeds it | LAN only | [koito.md](koito.md) |
 | `media` | Jellyfin, Immich, seerr, the *arr apps, VPN download pod (on `k3s-media`) | LAN `*.local`; friends use the Pangolin VPS | [media.md](media.md) |
 | `pangolin` | newt agent → Pangolin VPS relay | dials out | [pangolin.md](pangolin.md) |
@@ -150,7 +151,7 @@ and two `Completed` `node-debugger-k3s-master-*` pods, one in `debug-tmp` and on
 | Prometheus, Loki, Alloy, Grafana, Telegram alerts | [monitoring.md](monitoring.md) |
 | Terraform workflow and Grafana dashboards as code | [terraform.md](terraform.md) |
 | Central PostgreSQL backups and restore tests | [postgres.md](postgres.md) |
-| Per-app runbooks | [forgejo.md](forgejo.md), [media.md](media.md), [pangolin.md](pangolin.md), [nextcloud.md](nextcloud.md), [windshift.md](windshift.md), [koito.md](koito.md), [cluster-digest.md](cluster-digest.md), [apps.md](apps.md), [cv-datastar-commands.md](cv-datastar-commands.md) |
+| Per-app runbooks | [cl2actual.md](cl2actual.md), [forgejo.md](forgejo.md), [media.md](media.md), [pangolin.md](pangolin.md), [nextcloud.md](nextcloud.md), [windshift.md](windshift.md), [koito.md](koito.md), [cluster-digest.md](cluster-digest.md), [apps.md](apps.md), [cv-datastar-commands.md](cv-datastar-commands.md) |
 | Archived Authentik forward-auth notes | [authentik-forward-auth.md](authentik-forward-auth.md) |
 
 ## Keeping the docs accurate

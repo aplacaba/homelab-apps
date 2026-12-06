@@ -1,0 +1,112 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cl2actual
+  namespace: cl2actual
+  labels:
+    app.kubernetes.io/name: cl2actual
+spec:
+  # One replica only: batches live on a ReadWriteOnce volume, and the form
+  # token is held in memory by each process.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cl2actual
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cl2actual
+      annotations:
+        # Bump after re-sealing cl2actual or cl2actual-config (the config file is
+        # read only at start).
+        secrets-revision: "1"
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cl2actual
+          image: ghcr.io/aplacaba/cl2actual:sha-92d78c3
+          ports:
+            - name: http
+              containerPort: 8484
+          env:
+            - name: CL2ACTUAL_ACTUAL_URL
+              value: http://actual-http-api:5007
+            - name: CL2ACTUAL_API_KEY
+              valueFrom:
+                secretKeyRef: {name: cl2actual, key: api-key}
+            - name: CL2ACTUAL_BUDGET_SYNC_ID
+              valueFrom:
+                secretKeyRef: {name: cl2actual, key: budget-sync-id}
+            - name: CL2ACTUAL_BUDGET_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: cl2actual, key: budget-encryption-password}
+            - name: CL2ACTUAL_MAIL_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: cl2actual, key: mail-password}
+            # Read by the statement sources' :password-env in the sealed config.
+            - name: STATEMENT_PASSWORD_1
+              valueFrom:
+                secretKeyRef: {name: cl2actual, key: statement-password-1}
+            - name: STATEMENT_PASSWORD_2
+              valueFrom:
+                secretKeyRef: {name: cl2actual, key: statement-password-2}
+            - name: STATEMENT_PASSWORD_3
+              valueFrom:
+                secretKeyRef: {name: cl2actual, key: statement-password-3}
+            - name: STATEMENT_PASSWORD_4
+              valueFrom:
+                secretKeyRef: {name: cl2actual, key: statement-password-4}
+            - name: STATEMENT_PASSWORD_5
+              valueFrom:
+                secretKeyRef: {name: cl2actual, key: statement-password-5}
+            - name: STATEMENT_PASSWORD_6
+              valueFrom:
+                secretKeyRef: {name: cl2actual, key: statement-password-6}
+            # Time zone for :check-at under :mail and the times shown on the page.
+            - name: TZ
+              value: Asia/Manila
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            - name: config
+              mountPath: /etc/cl2actual
+              readOnly: true
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 30
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: cl2actual-data
+        # Uploaded PDFs are written here while they are read.
+        - name: tmp
+          emptyDir: {}
+        # Sealed, not a ConfigMap: it holds the mailbox address and the
+        # statement sources, and this repo is public.
+        - name: config
+          secret:
+            secretName: cl2actual-config
