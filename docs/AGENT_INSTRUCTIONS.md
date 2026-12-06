@@ -14,7 +14,7 @@ Everything that runs in the cluster is declared here, except a few things set up
 | Aspect | Summary |
 |---|---|
 | **Nodes** | `k3s-master` (192.168.254.50, control plane, runs almost everything) and `k3s-media` (192.168.254.109, label/taint `media=yes`, runs only the media stack) |
-| **GitOps** | Flux Operator with a `FluxInstance` (`flux-instance.yaml`); the source, kustomize, helm and notification controllers |
+| **GitOps** | Flux Operator with a `FluxInstance` (`flux-instance.yaml`); the source, kustomize, helm and notification controllers, plus image-reflector and image-automation (cl2actual only) |
 | **Ingress** | Traefik with the `IngressRoute` CRD, NodePort 30080 (`web`) / 30443 (`websecure`) |
 | **TLS** | cert-manager + Let's Encrypt DNS-01 (Cloudflare), wildcard `*.watchtoken.org` as Traefik's default cert |
 | **Public access** | Cloudflare Tunnel (`cloudflared`) for web apps; a Pangolin VPS for media streaming |

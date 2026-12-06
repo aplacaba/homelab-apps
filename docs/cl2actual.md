@@ -16,7 +16,7 @@ cl2actual.local ─► cl2actual :8484 ─► actual-http-api :5007 ─► actua
 |---|---|
 | Namespace | `cl2actual` |
 | Access | LAN only: `http://cl2actual.local:30080` (`web`). **No auth.** The page has no login, so anyone who can reach it can read statements and post to the budget. Never add a public route or tunnel hostname without putting auth in front (Authentik was removed, see [authentik-forward-auth.md](authentik-forward-auth.md)). |
-| cl2actual image | `ghcr.io/aplacaba/cl2actual:sha-<shortsha>`, private package, pulled with the sealed `ghcr-pull` secret (a GitHub token with `read:packages`). CI publishes a `sha-` tag on every push to the app's `main`. Pin one, never `:main`. |
+| cl2actual image | `ghcr.io/aplacaba/cl2actual:<X.Y.Z>`, private package, pulled with the sealed `ghcr-pull` secret (a GitHub token with `read:packages`). Flux updates it to new releases; see [Image updates](#image-updates). |
 | actual-http-api image | `jhonderson/actual-http-api:<version>`. **Must match Actual's version** (`actual-budget/deployment.yaml`) because it bundles Actual's client library. Bump both in the same commit. |
 | Health | `GET /healthz` returns `ok`. It doesn't call Actual, so it stays green while Actual is down. |
 | Data | `cl2actual-data`, 1Gi `local-path`, reclaim `Delete`. Losing it loses unposted review work and which emails were already imported. Nothing in Actual is affected. actual-http-api's `/data` is an `emptyDir` cache. |
@@ -30,6 +30,40 @@ The pod sets `enableServiceLinks: false`. The Service is also named `cl2actual`,
 kubelet injects `CL2ACTUAL_PORT=tcp://<cluster-ip>:8484` (and other `CL2ACTUAL_SERVICE_*` vars),
 which the app reads as its own `CL2ACTUAL_PORT` and exits with "CL2ACTUAL_PORT must be a port
 number". The upstream example in the app repo has the same problem.
+
+## Image updates
+
+Flux image automation deploys new cl2actual releases. The objects are in
+`clusters/pk3s/cl2actual/image-automation.yaml`, all in namespace `cl2actual`:
+
+| Object | What it does |
+|---|---|
+| ImageRepository `cl2actual` | Lists the tags of `ghcr.io/aplacaba/cl2actual` every 5m, using `ghcr-pull` (it has to be in the same namespace as the ImageRepository) |
+| ImagePolicy `cl2actual` | Keeps only `^\d+\.\d+\.\d+$` tags and picks the newest in semver range `~1`, so minor and patch releases deploy and a `2.x` never does |
+| ImageUpdateAutomation `cl2actual` | Every 10m, checks out `main` through GitRepository `flux-system/flux-system`, rewrites the marked image line under `./clusters/pk3s/cl2actual` and pushes `cl2actual: deploy <image>` to `main` as `fluxcdbot`. The root Kustomization then rolls the pod |
+
+- The image line in `deployment.yaml` carries the setter marker
+  `# {"$imagepolicy": "cl2actual:cl2actual"}`. Keep it on the same line as `image:`.
+- CI also pushes the moving tags `X.Y`, `main` and `sha-<short>`. The tag filter leaves them out.
+  The app's git tags are `vX.Y.Z`, the image tags `X.Y.Z`.
+- Why everything is in `cl2actual`: the pull secret has to sit next to the ImageRepository, and the
+  Setters strategy only reads ImagePolicies in the automation's own namespace. The automation
+  reaches the `flux-system` GitRepository with a cross-namespace `sourceRef`, which works because
+  the FluxInstance isn't multitenant ([platform.md](platform.md#flux-operator-and-the-fluxinstance)).
+- Until the first `X.Y.Z` tag is published, the ImagePolicy is not Ready and reports that no tag
+  matches `~1`, and the automation changes nothing. The Deployment keeps its hand-pinned
+  `sha-92d78c3`.
+- **Rolling back.** A hand-pinned older tag gets overwritten on the next automation run. Narrow
+  the range in the ImagePolicy instead (for example `'>=1.0.0 <1.4.0'`) and commit. The
+  automation then pins the newest tag still in range. Put `~1` back once a fixed release is out.
+- **A major release** (`2.0.0`) is never picked up. Change the range by hand when you're ready
+  for it.
+- actual-http-api is still pinned by hand. It has to match Actual's version (see above).
+
+```bash
+kubectl -n cl2actual get imagerepository,imagepolicy,imageupdateautomation
+kubectl -n cl2actual get imagerepository cl2actual -o jsonpath='{.status.lastScanResult}'
+```
 
 ## Secrets and config
 
