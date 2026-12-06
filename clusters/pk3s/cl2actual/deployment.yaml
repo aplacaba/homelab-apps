@@ -23,6 +23,10 @@ spec:
         # read only at start).
         secrets-revision: "1"
     spec:
+      # Without this, the kubelet injects Docker-link vars for the `cl2actual`
+      # Service, including CL2ACTUAL_PORT=tcp://<ip>:8484, which collides with
+      # the app's own CL2ACTUAL_PORT setting and crashes it at start.
+      enableServiceLinks: false
       imagePullSecrets:
         - name: ghcr-pull
       securityContext:
