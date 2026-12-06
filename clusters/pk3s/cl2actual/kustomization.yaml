@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - sealedsecret-cl2actual.yaml
+  - sealedsecret-ghcr-pull.yaml
+  - sealedsecret-cl2actual-config.yaml
+  - pvc.yaml
+  - deployment-actual-http-api.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingressroute.yaml
+

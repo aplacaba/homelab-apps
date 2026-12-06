@@ -33,6 +33,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 | App | Image version |
 |---|---|
 | actual-budget | 26.11.0 |
+| cl2actual | `sha-92d78c3`, actual-http-api 26.11.0 (must match actual-budget) |
 | cloudflared | 2026.11.2 |
 | cluster-digest | nginx 1.30.7-alpine, worker alpine/k8s:1.37.2 |
 | floci | 2.5.0 |
@@ -66,6 +67,7 @@ and the data on them.
 | Namespace | PVC (storage class) | Size |
 |---|---|---|
 | actual-budget | `actual-budget-data` (local-path) | 2Gi |
+| cl2actual | `cl2actual-data` (local-path) | 1Gi |
 | cluster-digest | `digest-data` (local-path) | 100Mi |
 | floci | `floci-data` (local-path) | 5Gi |
 | forgejo | `gitea-shared-storage` (local-path) | 10Gi |
