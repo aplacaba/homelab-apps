@@ -1,0 +1,16 @@
+# LAN only, by the owner's choice: the review page has no login of its own, so
+# never add a public (watchtoken.org / tunnel) route without putting auth in front.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: cl2actual
+  namespace: cl2actual
+spec:
+  entryPoints:
+    - web
+  routes:
+    - kind: Rule
+      match: Host(`cl2actual.local`)
+      services:
+        - name: cl2actual
+          port: 8484

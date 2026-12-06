@@ -11,6 +11,9 @@ Actual Budget, a personal finance app. Raw manifests, LAN `budget.local`, public
 kustomization deletes the budget. Actual's own **Settings → Export data** is the way to get a copy
 off the cluster. Run it before any destructive change.
 
+When bumping Actual, bump `jhonderson/actual-http-api` in `cl2actual/` to the same version in the
+same commit ([cl2actual.md](cl2actual.md)).
+
 ## cv-datastar
 
 The CV site, from the chart built in `~/Projects/cv-datastar` and pushed to the Forgejo OCI
