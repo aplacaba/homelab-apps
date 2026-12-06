@@ -9,7 +9,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 | Component | Version |
 |---|---|
 | k3s | v1.37.2+k3s1 (containerd 2.3.7, SQLite datastore) on Debian 13 (trixie) |
-| Flux | Flux Operator v0.63.1, FluxInstance `flux`, distribution 2.10.x |
+| Flux | Flux Operator v0.63.1, FluxInstance `flux`, distribution 2.10.x (image-reflector and image-automation v1.3.1) |
 | kube-system | coredns 1.14.7, metrics-server 0.9.0, local-path-provisioner 0.0.37, svclb |
 
 ## HelmReleases
@@ -33,7 +33,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 | App | Image version |
 |---|---|
 | actual-budget | 26.11.0 |
-| cl2actual | `sha-92d78c3`, actual-http-api 26.11.0 (must match actual-budget) |
+| cl2actual | `sha-92d78c3` until the first release, then set by Flux image automation; actual-http-api 26.11.0 (must match actual-budget) |
 | cloudflared | 2026.11.2 |
 | cluster-digest | nginx 1.30.7-alpine, worker alpine/k8s:1.37.2 |
 | floci | 2.5.0 |
