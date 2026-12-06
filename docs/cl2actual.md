@@ -42,9 +42,12 @@ This repo is public, so everything personal is sealed, including the config file
   because key names are plaintext in a SealedSecret. The bank-to-number mapping is only in the
   sealed config.
 - The plaintext sources live on the operator workstation in `scripts/cl2actual/` (gitignored):
-  `config.sexp`, `seal-config.sh` (re-seals the config) and `make_secrets.py` (builds the
-  `cl2actual` Secret from the T3 secret files plus the `secret-tool` keyring entries
-  `service=cl2actual`, and generates a new API key).
+  `config.sexp`, `seal-config.sh` (re-seals the config) and `make_secrets.py`. The script rebuilds
+  the whole `cl2actual` Secret for piping into kubeseal: `make_secrets.py app <actual-password-file>
+  <sync-id-file> <budget-password-file>`. It reads the mail and statement passwords from the
+  `secret-tool` keyring entries `service=cl2actual` and generates a new API key. To rotate a single
+  key, pipe a one-key Secret into `kubeseal --merge-into` instead
+  ([secrets.md](secrets.md#seal-a-new-secret)).
 - The app reads the config file and env vars only at start. After re-sealing either secret, bump
   `secrets-revision` on the affected pod template(s) in the same commit
   ([secrets.md](secrets.md#rolling-pods-after-a-re-seal)). Re-sealing `cl2actual` with a new
