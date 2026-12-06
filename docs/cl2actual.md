@@ -26,6 +26,11 @@ volume, and the form token lives in memory), non-root uid/gid 10001 with `fsGrou
 read-only root filesystem with `/tmp` on an `emptyDir`, and `/healthz` probes. After a restart,
 forms open in a browser are rejected ("This form is out of date"). Reload the page.
 
+The pod sets `enableServiceLinks: false`. The Service is also named `cl2actual`, so otherwise the
+kubelet injects `CL2ACTUAL_PORT=tcp://<cluster-ip>:8484` (and other `CL2ACTUAL_SERVICE_*` vars),
+which the app reads as its own `CL2ACTUAL_PORT` and exits with "CL2ACTUAL_PORT must be a port
+number". The upstream example in the app repo has the same problem.
+
 ## Secrets and config
 
 This repo is public, so everything personal is sealed, including the config file:
