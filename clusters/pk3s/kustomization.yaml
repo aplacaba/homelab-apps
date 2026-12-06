@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - actual-budget
   - cert-manager
+  - cl2actual
   - cloudflared
   - cluster-digest
   - cv-datastar
