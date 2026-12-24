@@ -151,13 +151,13 @@ Pull secrets are read at pull time, so this one needs no restart.
 
 ## Backups
 
-**No nightly backup runs.** The only backup is a manual one on the operator workstation. Nothing alerts
-when it gets old. Every manual backup is off-node: the workstation is separate hardware from the
-Proxmox server that holds the database, the files and both k3s nodes.
+**Nightly backups are enabled.** See [Nightly job](#nightly-job) for scheduling, retention and monitoring.
+The workstation is separate hardware from the Proxmox server that holds both k3s nodes.
 
 | Set (`~/backups/famlist` on the workstation, 0700) | Contents | Restore drill |
 |---|---|---|
 | `20261224T143732Z` | the real database, migrations 0001–0009, still without any family data; no uploaded files | passed 2026-12-24 |
+| `20261224T155255Z` | automated job, copied from k3s-media and restored in isolation | passed 2026-12-24, 4 seconds |
 
 A set is three `0400` files: `famlist-db-<stamp>.dump`, `famlist-media-<stamp>.tar.gz` and
 `famlist-backup-<stamp>.sha256`. Stamps are UTC. The files are not encrypted. Keep sets for at least 14
@@ -281,27 +281,34 @@ owned by `famlist_migrator` and a new volume, check them, then point the app at 
 old ones until the family has checked the result. If `setup.sh` creates the new database, give it the
 current passwords from the wallet.
 
-### Nightly job: decided, not set up
+### Nightly job
 
-Host changes were declined on 2026-12-24, so nothing is scheduled. The plan is 02:17 Asia/Manila, 14 days
-of sets, and two copies:
+Enabled 2026-12-24. These systemd jobs are managed on the hosts outside Flux.
 
-| Destination | Why |
-|---|---|
-| `k3s-media:/home/backups/famlist` | Always on, 394G free, and on a different SSD from the database and the files. It is still **the same Proxmox server**, so on its own it doesn't survive losing that machine |
-| `~/backups/famlist` on the workstation | Separate hardware, but not always on, so it would be a second copy pulled when it is |
-
-Not usable as off-node: `/home/backups` on `k3s-master` and `/backups/postgres` on the database box. Both are
-on the same NVMe as Famlist's data. For the same reason, adding `famlist` to `pg-backup.sh` would only be a
-supplement, and it wouldn't cover the files.
-
-What it still needs:
-
-- `k3s-master`: `pg_dump` 18 (Debian 13 only has 17), a dedicated SSH key and a systemd timer.
-- `k3s-media`: `rsync` and an unprivileged `famlist-backup` user that owns only its folder.
-- Checks before each run: the volume bound to the PVC, and the destination's filesystem UUID and free space.
-- Alerts for a failed run, no success for 27 hours, missing metrics and low space. node-exporter
-  doesn't read a textfile directory yet, so the job has no way to report to Prometheus.
+- On `k3s-master`, `famlist-backup.timer` runs at 02:17 Asia/Manila with catch-up and
+  a 30-minute retry on failure. Run `sudo systemctl start famlist-backup.service` for an extra set.
+  Check `sudo journalctl -u famlist-backup.service` for the stamp and the SHA-256 of the manifest.
+- Root runs `/etc/famlist-backup/send` using the v1.0.0 backup script, PGDG client 18,
+  the runtime Secret read at run time, and TLS to PostgreSQL. It checks the pinned PVC, volume
+  path, filesystem and free space. After replacing a volume, review the pins before restarting.
+- The dedicated writer key is restricted to the master and a forced command on `k3s-media`.
+  `/usr/local/sbin/famlist-receive` checks the destination filesystem UUID and space,
+  verifies the streamed files against the sender digest, then publishes them under
+  `/home/backups/famlist/sets` as the unprivileged `famlist-backup` user.
+  This is a different SSD on the same Proxmox machine.
+- The workstation user timer `famlist-backup.timer` pulls missing verified sets via read-only
+  rrsync at login and hourly at minute 32. Its files are under `~/.local/lib/famlist-backup`.
+  Check `journalctl --user -u famlist-backup.service` and `~/backups/famlist` before a drill.
+  A failed or stale pull requests a desktop notification. Keep the workstation signed in
+  and connected regularly. Only this copy survives losing the entire Proxmox machine.
+- Both destinations keep automated sets for at least 14 days. Cleanup only considers marked
+  sets after verification of a newer set. Manual backups stay untouched. Copies are unencrypted.
+- The master writes `/var/lib/node_exporter/textfile_collector/famlist.prom`. Prometheus rules
+  cover failed jobs, no success for 27 hours, missing metrics and less than 20 GiB free on
+  the destination. These metrics track the server copy only. Verify the workstation separately.
+- For recovery use the workstation drill above. If necessary, copy the three matching files
+  from the media node, verify the manifest against the master journal and repeat the drill.
+  Never restore directly over a running instance.
 
 ## Add the route
 
@@ -328,5 +335,4 @@ hostname or public DNS record.
 
 ## Not done yet
 
-- **No nightly backup**, and no alert when the last manual one gets old. See [Backups](#nightly-job-decided-not-set-up).
 - **No route** (above).

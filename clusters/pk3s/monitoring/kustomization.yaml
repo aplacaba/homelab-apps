@@ -8,6 +8,7 @@ resources:
   - sealedsecret-grafana-admin.yaml
   - sealedsecret-alertmanager-config.yaml
   - prometheusrule-flux.yaml
+  - prometheusrule-famlist.yaml
   - helmrelease.yaml
   - helmrelease-loki.yaml
   - helmrelease-alloy.yaml

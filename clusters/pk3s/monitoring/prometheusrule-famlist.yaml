@@ -1,0 +1,41 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: famlist-backup
+  namespace: monitoring
+spec:
+  groups:
+    - name: famlist-backup
+      rules:
+        - alert: FamlistBackupFailed
+          expr: famlist_backup_exit_code != 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Famlist backup failed on k3s-master
+            description: Check journalctl -u famlist-backup.service. The job retries in 30 minutes.
+        - alert: FamlistBackupStale
+          expr: time() - famlist_backup_last_success_seconds > 27 * 3600
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: No verified Famlist backup for over 27 hours
+            description: Check the timer on k3s-master and the latest verified set on k3s-media.
+        - alert: FamlistBackupMetricsMissing
+          expr: absent(famlist_backup_last_success_seconds) or absent(famlist_backup_exit_code) or absent(famlist_backup_free_bytes)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Famlist backup metrics missing
+            description: Check the node-exporter textfile collector and famlist.prom on k3s-master.
+        - alert: FamlistBackupLowSpace
+          expr: famlist_backup_free_bytes > 0 and famlist_backup_free_bytes < 20 * 1024 * 1024 * 1024
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Less than 20 GiB available for Famlist backups
+            description: Check /home/backups/famlist on k3s-media before the next nightly run.
