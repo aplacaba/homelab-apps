@@ -29,6 +29,8 @@ network isolation check is accepted. See [Add the route](#add-the-route).
 - NetworkPolicy `deny-ingress` blocks all inbound traffic to the namespace. k3s always lets a pod's
   own node through, so probes work, but so does anything else running directly on `k3s-master`.
   Outbound traffic isn't restricted.
+  Checked 2026-12-24: the Traefik pod, another app's pod and `k3s-media` could all reach cl2actual but
+  not Famlist, by pod IP or by Service.
 
 ## Operate
 
@@ -39,7 +41,8 @@ kubectl -n famlist port-forward svc/famlist 8080:80      # works despite the pol
 curl -s localhost:8080/readyz
 ```
 
-- **Restart from Git:** bump `secrets-revision` on the pod template.
+- **Restart from Git:** bump `secrets-revision` on the pod template. Expect a short outage, and
+  `Database is up to date.` in the `migrate` log.
 - **Stop it:** commit `replicas: 0`. **Never remove `famlist` from the root kustomization to stop
   it.** That deletes the namespace, the volume and every uploaded file.
 - **Upgrade:** back up first, then change the digest in `kustomization.yaml` and the versions here and in
