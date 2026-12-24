@@ -1,0 +1,117 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: famlist
+  namespace: famlist
+  labels:
+    app.kubernetes.io/name: famlist
+spec:
+  # One replica only: uploads live on a ReadWriteOnce volume, and Recreate keeps
+  # the old version from running against a newer schema.
+  replicas: 1
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 300
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: famlist
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: famlist
+      annotations:
+        # Bump after re-sealing a database secret, or to restart the pod from Git.
+        secrets-revision: "1"
+    spec:
+      serviceAccountName: famlist
+      automountServiceAccountToken: false
+      # The app reads FAMLIST_* settings, so keep the kubelet from adding its own
+      # FAMLIST_* variables for the `famlist` Service.
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      nodeSelector:
+        kubernetes.io/hostname: k3s-master
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Applies pending migrations as the schema owner. The app starts only if
+        # this succeeds, and never sees these credentials.
+        - name: migrate
+          image: famlist # name and digest come from kustomization.yaml
+          imagePullPolicy: IfNotPresent
+          command: [/usr/local/bin/famlist]
+          args: [migrate]
+          envFrom:
+            - configMapRef:
+                name: famlist-config
+            - secretRef:
+                name: famlist-db-migration
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+      containers:
+        - name: famlist
+          image: famlist # name and digest come from kustomization.yaml
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: famlist-config
+            - secretRef:
+                name: famlist-db-runtime
+          volumeMounts:
+            - name: media
+              mountPath: /data/media
+            - name: tmp
+              mountPath: /tmp
+          # /healthz doesn't touch PostgreSQL. /readyz also needs the database and
+          # every migration applied.
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+            timeoutSeconds: 1
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+      volumes:
+        - name: media
+          persistentVolumeClaim:
+            claimName: famlist-media
+        # HOME, and the only writable path besides the media volume.
+        - name: tmp
+          emptyDir: {}
