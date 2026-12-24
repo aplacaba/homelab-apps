@@ -24,7 +24,7 @@ Household library for movies, books, TV series, links and memes. Source in the p
 - The config is a `configMapGenerator` in `kustomization.yaml`, so changing a value restarts the pod.
 - `FAMLIST_COOKIE_SECURE=false` because the address, `http://famlist.local`, is plain HTTP.
   Set it to `true` if the app ever moves to HTTPS.
-- There is no TMDB token, so TMDB lookups say they need one. Manual entry and Open Library work.
+- Movie and TV lookups use the TMDB read token from the optional provider Secret. Manual entry and Open Library work without it.
 - NetworkPolicy `deny-ingress` allows only Traefik pods in the traefik namespace on TCP 8080.
   As with all k3s pod policies, the local node can still reach the pod for probes.
 
@@ -70,6 +70,7 @@ Neither role has cluster-wide attributes, and `PUBLIC` can't connect to `famlist
 |---|---|---|
 | `famlist-db-migration` | `FAMLIST_DB_USER`, `FAMLIST_DB_PASSWORD` | `account=famlist_migrator` |
 | `famlist-db-runtime` | `FAMLIST_DB_USER`, `FAMLIST_DB_PASSWORD` | `account=famlist_runtime` |
+| `famlist-provider` | `FAMLIST_TMDB_READ_ACCESS_TOKEN` | `account=tmdb-read-access-token` |
 | `ghcr-pull` | `.dockerconfigjson` for `ghcr.io` | `account=ghcr-pull` |
 
 The plaintext source of truth is the desktop wallet on the operator workstation, read with
@@ -95,6 +96,9 @@ seal_db() { wallet "$2" | jq -Rse --arg n "$1" --arg u "$2" 'select(length>0) |
 
 seal_db famlist-db-migration famlist_migrator
 seal_db famlist-db-runtime famlist_runtime
+wallet tmdb-read-access-token | jq -Rse 'select(length>0) |
+  {apiVersion:"v1",kind:"Secret",metadata:{name:"famlist-provider",namespace:"famlist"},
+   type:"Opaque",stringData:{FAMLIST_TMDB_READ_ACCESS_TOKEN:.}}' | seal famlist-provider
 wallet ghcr-pull | jq -Rse 'select(length>0) |
   {apiVersion:"v1",kind:"Secret",metadata:{name:"ghcr-pull",namespace:"famlist"},
    type:"kubernetes.io/dockerconfigjson",stringData:{".dockerconfigjson":

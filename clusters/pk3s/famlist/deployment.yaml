@@ -21,8 +21,8 @@ spec:
       labels:
         app.kubernetes.io/name: famlist
       annotations:
-        # Bump after re-sealing a database secret, or to restart the pod from Git.
-        secrets-revision: "2"
+        # Bump after re-sealing a secret, or to restart the pod from Git.
+        secrets-revision: "3"
     spec:
       serviceAccountName: famlist
       automountServiceAccountToken: false
@@ -78,6 +78,9 @@ spec:
                 name: famlist-config
             - secretRef:
                 name: famlist-db-runtime
+            - secretRef:
+                name: famlist-provider
+                optional: true
           volumeMounts:
             - name: media
               mountPath: /data/media
