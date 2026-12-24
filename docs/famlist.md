@@ -1,15 +1,51 @@
 # Famlist
 
-Household list app, source in the private repo `aplacaba/famlist`.
+Household library for movies, books, TV series, links and memes. Source in the private repo
+`aplacaba/famlist`. Raw manifests in `clusters/pk3s/famlist/`, adapted from the app repo's
+`deploy/kubernetes/` (reference: its `docs/deployment.md`).
 
-**Being rolled out (2026-12-24).** Flux applies everything except the Deployment: namespace, secrets,
-config, volume claim, Service and network policy. No migration has run and the database is empty.
-There is no route, and the `deny-ingress` NetworkPolicy blocks all inbound traffic.
+**Deployed without a route (2026-12-24).** Nothing on the LAN or the internet can reach it until the
+network isolation check is accepted. See [Add the route](#add-the-route).
 
 | What | Value |
 |---|---|
-| Image | `ghcr.io/aplacaba/famlist@sha256:5fe20864f4752e2265678a8a5e05ef8655d3904e7dfea694d8f07fa8a6872241` (1.0.0, commit `15c61c6`, linux/amd64, private package) |
+| Image | `ghcr.io/aplacaba/famlist@sha256:5fe20864f4752e2265678a8a5e05ef8655d3904e7dfea694d8f07fa8a6872241` (1.0.0, commit `15c61c6`, linux/amd64, private package). Set once, in `kustomization.yaml` under `images`, for both containers |
 | Database | `famlist` on the central PostgreSQL, `192.168.254.104:5432` ([postgres.md](postgres.md)) |
+| Files | PVC `famlist-media`, 5Gi `local-path` on `k3s-master`, mounted at `/data/media`. Uploads, covers and thumbnails |
+| Service | `famlist`, port 80 → 8080, cluster-internal |
+| Health | `/healthz` only says the process is up. `/readyz` also needs PostgreSQL and every migration |
+
+## How it runs
+
+- One replica with `Recreate`. Each start runs `famlist migrate` in an initContainer as
+  `famlist_migrator`, then the app as `famlist_runtime`. If a migration fails it is rolled back, and
+  the app doesn't start.
+- Non-root uid/gid 10001, read-only root filesystem, no capabilities, no Kubernetes API token. Only
+  `/tmp` and `/data/media` are writable.
+- The config is a `configMapGenerator` in `kustomization.yaml`, so changing a value restarts the pod.
+- `FAMLIST_COOKIE_SECURE=false` because the planned address, `http://famlist.local`, is plain HTTP.
+  Set it to `true` if the app ever moves to HTTPS.
+- There is no TMDB token, so TMDB lookups say they need one. Manual entry and Open Library work.
+- NetworkPolicy `deny-ingress` blocks all inbound traffic to the namespace. k3s always lets a pod's
+  own node through, so probes work, but so does anything else running directly on `k3s-master`.
+  Outbound traffic isn't restricted.
+
+## Operate
+
+```bash
+kubectl -n famlist get pods,pvc -o wide
+kubectl -n famlist logs deploy/famlist -c migrate        # "Applied …" or "Database is up to date."
+kubectl -n famlist port-forward svc/famlist 8080:80      # works despite the policy; browse localhost:8080
+curl -s localhost:8080/readyz
+```
+
+- **Restart from Git:** bump `secrets-revision` on the pod template.
+- **Stop it:** commit `replicas: 0`. **Never remove `famlist` from the root kustomization to stop
+  it.** That deletes the namespace, the volume and every uploaded file.
+- **Upgrade:** back up first, then change the digest in `kustomization.yaml` and the versions here and in
+  [inventory.md](inventory.md).
+- **Roll back:** put the previous digest back. That doesn't undo migrations. If the old version can't
+  use the newer schema, stop the app and restore the database and files from the backup.
 
 ## Database roles
 
@@ -28,8 +64,6 @@ Neither role has cluster-wide attributes, and `PUBLIC` can't connect to `famlist
   passwords from the wallet if you need it.
 - The server offers TLS, but Famlist 1.0.0 doesn't ask for it. The login is still SCRAM; the data
   crosses the LAN unencrypted.
-- `famlist` is **not in the nightly backup yet**. Add it to `pg-backup.sh` once the migrations have
-  created tables, because the script needs table names to count.
 
 ## Secrets
 
@@ -107,28 +141,36 @@ Pull secrets are read at pull time, so this one needs no restart.
 
 ### Recover
 
-- **Wallet lost, cluster alive:** the decrypted `Secret`s are in namespace `famlist` once the app is
-  deployed. Pipe them back into the wallet.
+- **Wallet lost, cluster alive:** the decrypted `Secret`s are in namespace `famlist`. Pipe them back into the wallet.
 - **Wallet and `Secret`s both lost:** set new passwords as the `postgres` user on the PostgreSQL box
   with `\password <role>`, create a new GHCR token, store everything and re-seal. No data is lost.
 - **Cluster rebuilt without the sealed-secrets key:** re-seal from the wallet.
 
-## Before it can be deployed
+## Add the route
 
-- Add the Deployment. Pin the image by the digest above for both the `migrate` initContainer and the
-  app.
-- Use a Traefik `IngressRoute`. The upstream example uses a plain `Ingress`, which this repo doesn't.
-- Reference `ghcr-pull` in `imagePullSecrets`.
-- Env vars are read only at start, so put the annotation on the **pod template** and bump it in the
-  same commit as any re-seal of a database secret:
+Not before the network isolation check is accepted. In one commit:
 
-  ```yaml
-  spec:
-    template:
-      metadata:
-        annotations:
-          secrets-revision: "1"
-  ```
+1. Add an `IngressRoute` for ``Host(`famlist.local`)`` on `web` ([patterns.md](patterns.md#ingress)),
+   pointing at Service `famlist` port 80. The upstream example uses a plain `Ingress`, which this repo
+   doesn't.
+2. Let Traefik in by adding a rule to `networkpolicy.yaml`. It names the pod's port, not the Service's:
 
-Not checked yet, because each needs something running in the cluster: a node
-pulling the image with `ghcr-pull`, database logins from a pod, and the real migrations.
+   ```yaml
+   ingress:
+     - from:
+         - namespaceSelector:
+             matchLabels: {kubernetes.io/metadata.name: traefik}
+           podSelector:
+             matchLabels: {app.kubernetes.io/name: traefik}
+       ports:
+         - port: 8080
+   ```
+
+The app has profiles but no passwords, so anyone who can open the page can use it. Don't add a tunnel
+hostname or public DNS record.
+
+## Not done yet
+
+- **No backups.** Neither the database nor `famlist-media` is backed up. The migrations have to create
+  the tables before `famlist` can go into `pg-backup.sh`, because the script needs table names to count.
+- **No route** (above).
