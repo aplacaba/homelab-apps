@@ -151,7 +151,7 @@ and two `Completed` `node-debugger-k3s-master-*` pods, one in `debug-tmp` and on
 | Prometheus, Loki, Alloy, Grafana, Telegram alerts | [monitoring.md](monitoring.md) |
 | Terraform workflow and Grafana dashboards as code | [terraform.md](terraform.md) |
 | Central PostgreSQL backups and restore tests | [postgres.md](postgres.md) |
-| Per-app runbooks | [cl2actual.md](cl2actual.md), [forgejo.md](forgejo.md), [media.md](media.md), [pangolin.md](pangolin.md), [nextcloud.md](nextcloud.md), [windshift.md](windshift.md), [koito.md](koito.md), [cluster-digest.md](cluster-digest.md), [apps.md](apps.md), [cv-datastar-commands.md](cv-datastar-commands.md) |
+| Per-app runbooks | [cl2actual.md](cl2actual.md), [famlist.md](famlist.md) (prepared, not deployed), [forgejo.md](forgejo.md), [media.md](media.md), [pangolin.md](pangolin.md), [nextcloud.md](nextcloud.md), [windshift.md](windshift.md), [koito.md](koito.md), [cluster-digest.md](cluster-digest.md), [apps.md](apps.md), [cv-datastar-commands.md](cv-datastar-commands.md) |
 | Archived Authentik forward-auth notes | [authentik-forward-auth.md](authentik-forward-auth.md) |
 
 ## Keeping the docs accurate

@@ -8,6 +8,7 @@ repo. These apps use it:
 | `forgejo` | `forgejo` | [forgejo.md](forgejo.md) |
 | `immich` | `immich` | [media.md](media.md) (vector 0.8.6, vchord 1.1.1, cube, earthdistance) |
 | `windshift` | `windshift` | [windshift.md](windshift.md) |
+| `famlist` | `famlist_migrator` (owner), `famlist_runtime` | [famlist.md](famlist.md) (not deployed yet, empty) |
 | `hris_ats_production{,_cache,_queue,_cable}` | `hris_ats` | HRIS app removed 2026-11-26, databases still there (real PII) |
 | `atuin` | — | app removed 2026-11-09, database still there |
 
@@ -15,7 +16,8 @@ repo. These apps use it:
 
 At 02:30, `/usr/local/bin/pg-backup.sh` runs from the `postgres` user's crontab (local peer auth)
 and backs up `forgejo`, `immich` and `windshift`. `atuin` is backed up until it's dropped. The HRIS
-databases were never added.
+databases were never added. `famlist` gets added when the app is deployed
+([famlist.md](famlist.md#database-roles)).
 
 - It dumps with `pg_dump -Fc --snapshot` and records primary-table row counts in the **same**
   repeatable-read snapshot, so each `backup.log` line describes exactly what is in that dump. For
