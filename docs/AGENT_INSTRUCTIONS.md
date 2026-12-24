@@ -21,7 +21,7 @@ Everything that runs in the cluster is declared here, except a few things set up
 | **LAN access** | `<app>.local` hostnames in `/etc/hosts` → `192.168.254.50:30080` |
 | **Secrets** | SealedSecrets, so only encrypted values are in git |
 | **Storage** | `local-path` on the master; `media-local-path` pinned to `k3s-media` |
-| **Databases** | Most apps use SQLite on a PVC. Forgejo, Immich and Windshift use the central PostgreSQL at `192.168.254.104` |
+| **Databases** | Most apps use SQLite on a PVC. Famlist, Forgejo, Immich and Windshift use the central PostgreSQL at `192.168.254.104` |
 | **Auth** | No cluster-wide SSO. Authentik was removed. |
 
 The current version of each component is in [inventory.md](inventory.md).
@@ -91,6 +91,7 @@ Each app directory is one of two shapes. A **Helm app** has `namespace.yaml`, `h
 | `windshift` | Work management (Jira alternative) | public `windshift.watchtoken.org` only | [windshift.md](windshift.md) |
 | `nextcloud` | File sync with MariaDB and Redis | LAN `sync.local`, public `sync.watchtoken.org` | [nextcloud.md](nextcloud.md) |
 | `cl2actual` | Bank-statement importer for Actual Budget, plus actual-http-api | LAN `cl2actual.local` only (no auth) | [cl2actual.md](cl2actual.md) |
+| `famlist` | Household list app (being rolled out, no workload yet) | nowhere: no route, inbound traffic denied | [famlist.md](famlist.md) |
 | `koito`, `multi-scrobbler` | Scrobble archive and the bridge that feeds it | LAN only | [koito.md](koito.md) |
 | `media` | Jellyfin, Immich, seerr, the *arr apps, VPN download pod (on `k3s-media`) | LAN `*.local`; friends use the Pangolin VPS | [media.md](media.md) |
 | `pangolin` | newt agent → Pangolin VPS relay | dials out | [pangolin.md](pangolin.md) |
@@ -151,7 +152,7 @@ and two `Completed` `node-debugger-k3s-master-*` pods, one in `debug-tmp` and on
 | Prometheus, Loki, Alloy, Grafana, Telegram alerts | [monitoring.md](monitoring.md) |
 | Terraform workflow and Grafana dashboards as code | [terraform.md](terraform.md) |
 | Central PostgreSQL backups and restore tests | [postgres.md](postgres.md) |
-| Per-app runbooks | [cl2actual.md](cl2actual.md), [famlist.md](famlist.md) (prepared, not deployed), [forgejo.md](forgejo.md), [media.md](media.md), [pangolin.md](pangolin.md), [nextcloud.md](nextcloud.md), [windshift.md](windshift.md), [koito.md](koito.md), [cluster-digest.md](cluster-digest.md), [apps.md](apps.md), [cv-datastar-commands.md](cv-datastar-commands.md) |
+| Per-app runbooks | [cl2actual.md](cl2actual.md), [famlist.md](famlist.md), [forgejo.md](forgejo.md), [media.md](media.md), [pangolin.md](pangolin.md), [nextcloud.md](nextcloud.md), [windshift.md](windshift.md), [koito.md](koito.md), [cluster-digest.md](cluster-digest.md), [apps.md](apps.md), [cv-datastar-commands.md](cv-datastar-commands.md) |
 | Archived Authentik forward-auth notes | [authentik-forward-auth.md](authentik-forward-auth.md) |
 
 ## Keeping the docs accurate

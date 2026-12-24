@@ -1,0 +1,16 @@
+# Uploads, covers and thumbnails. Reclaim is Delete: removing this app from the
+# root kustomization deletes the data (docs/famlist.md).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: famlist-media
+  namespace: famlist
+  labels:
+    app.kubernetes.io/name: famlist
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: local-path
