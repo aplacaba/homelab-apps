@@ -29,6 +29,7 @@ Any other public request gets a 404 from the tunnel. To publish an app, add its 
   `install/upgrade.crds: CreateReplace`. The 41.4.0 → 43.0.0 upgrade (2026-11-26) only added CRD
   fields. Gateway API isn't used (no CRDs, provider off). Rollback means reverting the commit; the
   newer CRDs only add fields, which older versions ignore.
+- `externalTrafficPolicy: Local` preserves client IPs for Famlist. External clients must use the master, the node running Traefik.
 - `svclb-traefik` is the only DaemonSet that skips the media node. That's fine, because LAN
   traffic enters through the master's NodePort.
 

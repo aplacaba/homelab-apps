@@ -1,0 +1,26 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: household
+  namespace: famlist
+spec:
+  ipAllowList:
+    sourceRange:
+      - 192.168.254.0/24
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: famlist
+  namespace: famlist
+spec:
+  entryPoints:
+    - web
+  routes:
+    - kind: Rule
+      match: Host(`famlist.local`)
+      middlewares:
+        - name: household
+      services:
+        - name: famlist
+          port: 80

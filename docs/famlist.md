@@ -4,8 +4,7 @@ Household library for movies, books, TV series, links and memes. Source in the p
 `aplacaba/famlist`. Raw manifests in `clusters/pk3s/famlist/`, adapted from the app repo's
 `deploy/kubernetes/` (reference: its `docs/deployment.md`).
 
-**Deployed without a route (2026-12-24).** Nothing on the LAN or the internet can reach it until the
-network isolation check is accepted. See [Add the route](#add-the-route).
+**Household access** via [http://famlist.local](http://famlist.local) on the trusted LAN. See [Access](#access).
 
 | What | Value |
 |---|---|
@@ -23,14 +22,11 @@ network isolation check is accepted. See [Add the route](#add-the-route).
 - Non-root uid/gid 10001, read-only root filesystem, no capabilities, no Kubernetes API token. Only
   `/tmp` and `/data/media` are writable.
 - The config is a `configMapGenerator` in `kustomization.yaml`, so changing a value restarts the pod.
-- `FAMLIST_COOKIE_SECURE=false` because the planned address, `http://famlist.local`, is plain HTTP.
+- `FAMLIST_COOKIE_SECURE=false` because the address, `http://famlist.local`, is plain HTTP.
   Set it to `true` if the app ever moves to HTTPS.
 - There is no TMDB token, so TMDB lookups say they need one. Manual entry and Open Library work.
-- NetworkPolicy `deny-ingress` blocks all inbound traffic to the namespace. k3s always lets a pod's
-  own node through, so probes work, but so does anything else running directly on `k3s-master`.
-  Outbound traffic isn't restricted.
-  Checked 2026-12-24: the Traefik pod, another app's pod and `k3s-media` could all reach cl2actual but
-  not Famlist, by pod IP or by Service.
+- NetworkPolicy `deny-ingress` allows only Traefik pods in the traefik namespace on TCP 8080.
+  As with all k3s pod policies, the local node can still reach the pod for probes.
 
 ## Operate
 
@@ -310,29 +306,18 @@ Enabled 2026-12-24. These systemd jobs are managed on the hosts outside Flux.
   from the media node, verify the manifest against the master journal and repeat the drill.
   Never restore directly over a running instance.
 
-## Add the route
+## Access
 
-Not before the network isolation check is accepted. In one commit:
+Traefik matches only Host(`famlist.local`) on web and checks the socket address against
+`192.168.254.0/24`. The household confirmed this subnet is trusted. Keep guests isolated.
+Anyone on it can switch profiles. This is plain HTTP. Do not publish a tunnel or public DNS record.
 
-1. Add an `IngressRoute` for ``Host(`famlist.local`)`` on `web` ([patterns.md](patterns.md#ingress)),
-   pointing at Service `famlist` port 80. The upstream example uses a plain `Ingress`, which this repo
-   doesn't.
-2. Let Traefik in by adding a rule to `networkpolicy.yaml`. It names the pod's port, not the Service's:
+Use local name resolution to 192.168.254.50. For a DNS-independent test run
+`curl --resolve famlist.local:80:192.168.254.50 http://famlist.local/readyz`.
+A request via the Traefik ClusterIP from an ordinary pod must receive 403 even with a forged
+X-Forwarded-For header. Direct pod access from another namespace must fail.
 
-   ```yaml
-   ingress:
-     - from:
-         - namespaceSelector:
-             matchLabels: {kubernetes.io/metadata.name: traefik}
-           podSelector:
-             matchLabels: {app.kubernetes.io/name: traefik}
-       ports:
-         - port: 8080
-   ```
-
-The app has profiles but no passwords, so anyone who can open the page can use it. Don't add a tunnel
-hostname or public DNS record.
-
-## Not done yet
-
-- **No route** (above).
+The shared Traefik LoadBalancer uses externalTrafficPolicy Local to preserve client addresses.
+Use the master for external traffic. NodePorts on nodes without a Traefik endpoint no longer
+forward external requests. Recheck client addresses and LAN access after topology changes.
+To close access revert the routing commit in Git, keeping the Famlist volume and app in place.
