@@ -45,7 +45,7 @@ curl -s localhost:8080/readyz
   `Database is up to date.` in the `migrate` log.
 - **Stop it:** commit `replicas: 0`. **Never remove `famlist` from the root kustomization to stop
   it.** That deletes the namespace, the volume and every uploaded file.
-- **Upgrade:** back up first, then change the digest in `kustomization.yaml` and the versions here and in
+- **Upgrade:** [back up](#make-a-backup) first, then change the digest in `kustomization.yaml` and the versions here and in
   [inventory.md](inventory.md).
 - **Roll back:** put the previous digest back. That doesn't undo migrations. If the old version can't
   use the newer schema, stop the app and restore the database and files from the backup.
@@ -149,6 +149,160 @@ Pull secrets are read at pull time, so this one needs no restart.
   with `\password <role>`, create a new GHCR token, store everything and re-seal. No data is lost.
 - **Cluster rebuilt without the sealed-secrets key:** re-seal from the wallet.
 
+## Backups
+
+**No nightly backup runs.** The only backup is a manual one on the operator workstation. Nothing alerts
+when it gets old. Every manual backup is off-node: the workstation is separate hardware from the
+Proxmox server that holds the database, the files and both k3s nodes.
+
+| Set (`~/backups/famlist` on the workstation, 0700) | Contents | Restore drill |
+|---|---|---|
+| `20261224T143732Z` | the real database, migrations 0001–0009, still without any family data; no uploaded files | passed 2026-12-24 |
+
+A set is three `0400` files: `famlist-db-<stamp>.dump`, `famlist-media-<stamp>.tar.gz` and
+`famlist-backup-<stamp>.sha256`. Stamps are UTC. The files are not encrypted. Keep sets for at least 14
+days, and delete one only after a newer set has verified.
+
+The two scripts below use Famlist's own `backup.sh` and `restore.sh`, unmodified, from the deployed
+version. Export it into an empty directory, save the scripts next to it and run them there with bash:
+
+```bash
+mkdir ~/famlist-v1.0.0 && git -C ~/projects/famlist archive v1.0.0 | tar -x -C ~/famlist-v1.0.0
+cd ~/famlist-v1.0.0
+```
+
+### Make a backup
+
+Run it before every upgrade, and regularly once the family uses the app. It only reads from the node and
+the database, and it needs `pg_dump` 18 on the workstation.
+
+```bash
+set -euo pipefail
+export LC_ALL=C; umask 077
+node=admin@192.168.254.50 dest=~/backups/famlist
+wallet() { secret-tool lookup service famlist account "$1"; }
+
+# 1. the volume bound to the PVC right now; stop if anything looks different
+k() { kubectl --context pk3s "$@"; }
+pv=$(k -n famlist get pvc famlist-media -o jsonpath='{.spec.volumeName}')
+[[ $(k get pv "$pv" -o jsonpath='{.status.phase} {.spec.claimRef.uid}') == \
+   "Bound $(k -n famlist get pvc famlist-media -o jsonpath='{.metadata.uid}')" ]]
+src=$(k get pv "$pv" -o jsonpath='{.spec.local.path}')
+[[ $src == "/var/lib/rancher/k3s/storage/${pv}_famlist_famlist-media" ]]
+
+# 2. copy the files here (read-only on the node), then let backup.sh dump, archive and verify
+work=$(mktemp -d ~/.cache/famlist-backup.XXXXXX); trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/media" "$dest"; chmod 700 "$dest"
+ssh "$node" "sudo tar -C '$src' --exclude=./.tmp -cf - ." | tar -C "$work/media" -xpf -
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+FAMLIST_DB_HOST=192.168.254.104 FAMLIST_DB_USER=famlist_runtime PGSSLMODE=require \
+FAMLIST_DB_PASSWORD=$(wallet famlist_runtime) FAMLIST_MEDIA_ROOT=$work/media \
+FAMLIST_BACKUP_STAGING_DIR=$work/staging FAMLIST_BACKUP_REMOTE=$dest \
+FAMLIST_BACKUP_STAMP=$stamp deploy/backup.sh
+
+# 3. the archive must match what is on the node now; if not, a file was added or removed: run it again
+live=$(ssh "$node" "sudo find '$src' -path '$src/.tmp' -prune -o -type f -printf './%P %s\n' && echo end" | sort)
+saved=$({ tar -tvzf "$dest/famlist-media-$stamp.tar.gz" | awk '$1 ~ /^-/ {print $6, $3}'; echo end; } | sort)
+[[ $live == "$saved" ]] && echo "backup $stamp complete" || { echo "NOT COMPLETE: files changed during the backup" >&2; exit 1; }
+```
+
+If it stops with `NOT COMPLETE`, someone added or removed a file while it ran. Run it again. The incomplete
+set stays in the folder, so delete it by hand after the next one succeeds.
+
+### Monthly restore drill
+
+Restores a set into a throwaway PostgreSQL 18 with its own passwords, then starts the released image on it.
+The app container can't reach the live database. Never point `restore.sh` or a drill app at
+`192.168.254.104` or at the `famlist-media` volume, and never run `setup.sh` there for a drill
+([why](#database-roles)).
+
+It needs Docker and the released image on the workstation (`docker login ghcr.io` with the pull token, in a
+temporary `DOCKER_CONFIG`). Run it as `bash drill.sh <stamp>`:
+
+```bash
+set -euo pipefail
+umask 077
+stamp=$1 source=${2:-$HOME/backups/famlist}
+image=ghcr.io/aplacaba/famlist@sha256:5fe20864f4752e2265678a8a5e05ef8655d3904e7dfea694d8f07fa8a6872241
+d=famlist-drill port=55432 work=$(mktemp -d ~/.cache/famlist-drill.XXXXXX)
+admin_pw=$(openssl rand -hex 16) mig_pw=$(openssl rand -hex 16) run_pw=$(openssl rand -hex 16)
+cleanup() {
+  docker rm -fv $d-app $d-pg >/dev/null 2>&1 || true; docker network rm $d >/dev/null 2>&1 || true
+  docker run --rm --user 0 --entrypoint rm -v "$work:/w" $image -rf /w/media || true; rm -rf "$work"
+}
+trap cleanup EXIT
+t0=$(date +%s)
+
+# an empty PostgreSQL 18 with throwaway passwords, and a network with no way out for the app
+docker network create --internal $d >/dev/null
+POSTGRES_PASSWORD=$admin_pw docker run -d --name $d-pg -e POSTGRES_PASSWORD \
+  -p 127.0.0.1:$port:5432 postgres:18 >/dev/null
+docker network connect --alias pg $d $d-pg
+until PGPASSWORD=$admin_pw psql -h 127.0.0.1 -p $port -U postgres -c 'select 1' >/dev/null 2>&1; do sleep 1; done
+PGHOST=127.0.0.1 PGPORT=$port PGUSER=postgres PGPASSWORD=$admin_pw FAMLIST_DB_NAME=famlist_restore \
+  FAMLIST_MIGRATION_PASSWORD=$mig_pw FAMLIST_RUNTIME_PASSWORD=$run_pw deploy/postgres/setup.sh >/dev/null
+
+FAMLIST_BACKUP_SOURCE=$source FAMLIST_BACKUP_STAMP=$stamp FAMLIST_MEDIA_ROOT=$work/media \
+FAMLIST_DB_HOST=127.0.0.1 FAMLIST_DB_PORT=$port FAMLIST_DB_NAME=famlist_restore \
+FAMLIST_DB_USER=famlist_migrator FAMLIST_DB_PASSWORD=$mig_pw deploy/restore.sh
+
+# the app on the restored copy: migrate as the owner, then serve as famlist_runtime, uid 10001
+docker run --rm --user 0 --entrypoint chown -v "$work/media:/m" $image -R 10001:10001 /m
+app=(--network $d -e FAMLIST_DB_HOST=pg -e FAMLIST_DB_NAME=famlist_restore -e TZ=Asia/Manila
+     -e FAMLIST_COOKIE_SECURE=false -e FAMLIST_DB_PASSWORD)
+FAMLIST_DB_PASSWORD=$mig_pw docker run --rm "${app[@]}" -e FAMLIST_DB_USER=famlist_migrator $image migrate
+FAMLIST_DB_PASSWORD=$run_pw docker run -d --name $d-app "${app[@]}" -e FAMLIST_DB_USER=famlist_runtime \
+  -v "$work/media:/data/media" $image >/dev/null
+url=http://$(docker inspect -f "{{(index .NetworkSettings.Networks \"$d\").IPAddress}}" $d-app):8080
+for i in {1..30}; do curl -fs $url/readyz >/dev/null && break; sleep 1; done
+for p in healthz readyz ''; do printf 'GET /%s -> %s\n' "$p" "$(curl -sL -o /dev/null -w '%{http_code}' $url/$p)"; done
+echo "drill took $(( $(date +%s) - t0 )) s"
+read -rp "Open $url on this workstation, check the feed and a picture, then press Enter to clean up. " _
+```
+
+1. Run it on the newest set. `restore.sh` checks the checksums, prints the counts and each activity's
+   participants, and opens every picture and thumbnail.
+2. Compare the counts and a few participants with the live app.
+3. Expect `Database is up to date.` and `200` three times, then open the feed and a picture.
+4. Record the stamp and the date in the table above. The next drill is due 2027-01-24.
+
+**2026-12-24 results.** The real set restored in 4 seconds. Migrations, row counts of all 12 tables, columns,
+constraints, indexes, owners and grants were identical to production, and `famlist_runtime` was refused
+`CREATE`, `TRUNCATE`, `DROP` and temp tables. Because production has no data yet, a separate synthetic
+set went through the same two scripts: two profiles, a viewing with both as participants, and an uploaded
+picture. The feed showed both names, and the picture came back byte for byte. Famlist's own image test
+(128 checks) also passed against the released image. **Repeat the drill once real data exists.**
+
+### Recover for real
+
+Not rehearsed on the live systems. Stop the app from Git (`replicas: 0`) and back up what is left first.
+`restore.sh` only accepts an empty database and an empty media directory, so restore into a new database
+owned by `famlist_migrator` and a new volume, check them, then point the app at both in one commit. Keep the
+old ones until the family has checked the result. If `setup.sh` creates the new database, give it the
+current passwords from the wallet.
+
+### Nightly job: decided, not set up
+
+Host changes were declined on 2026-12-24, so nothing is scheduled. The plan is 02:17 Asia/Manila, 14 days
+of sets, and two copies:
+
+| Destination | Why |
+|---|---|
+| `k3s-media:/home/backups/famlist` | Always on, 394G free, and on a different SSD from the database and the files. It is still **the same Proxmox server**, so on its own it doesn't survive losing that machine |
+| `~/backups/famlist` on the workstation | Separate hardware, but not always on, so it would be a second copy pulled when it is |
+
+Not usable as off-node: `/home/backups` on `k3s-master` and `/backups/postgres` on the database box. Both are
+on the same NVMe as Famlist's data. For the same reason, adding `famlist` to `pg-backup.sh` would only be a
+supplement, and it wouldn't cover the files.
+
+What it still needs:
+
+- `k3s-master`: `pg_dump` 18 (Debian 13 only has 17), a dedicated SSH key and a systemd timer.
+- `k3s-media`: `rsync` and an unprivileged `famlist-backup` user that owns only its folder.
+- Checks before each run: the volume bound to the PVC, and the destination's filesystem UUID and free space.
+- Alerts for a failed run, no success for 27 hours, missing metrics and low space. node-exporter
+  doesn't read a textfile directory yet, so the job has no way to report to Prometheus.
+
 ## Add the route
 
 Not before the network isolation check is accepted. In one commit:
@@ -174,6 +328,5 @@ hostname or public DNS record.
 
 ## Not done yet
 
-- **No backups.** Neither the database nor `famlist-media` is backed up. The migrations have to create
-  the tables before `famlist` can go into `pg-backup.sh`, because the script needs table names to count.
+- **No nightly backup**, and no alert when the last manual one gets old. See [Backups](#nightly-job-decided-not-set-up).
 - **No route** (above).
