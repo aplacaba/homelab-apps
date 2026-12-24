@@ -312,6 +312,11 @@ Traefik matches only Host(`famlist.local`) on web and checks the socket address 
 `192.168.254.0/24`. The household confirmed this subnet is trusted. Keep guests isolated.
 Anyone on it can switch profiles. This is plain HTTP. Do not publish a tunnel or public DNS record.
 
+The LAN DNS wildcard at `192.168.254.120` resolves the name. For clients that use multicast
+DNS for .local, the master runs avahi-daemon outside Flux. In /etc/avahi/avahi-daemon.conf
+set host-name=famlist, allow-interfaces=eth0, use-ipv4=yes, use-ipv6=no and
+publish-aaaa-on-ipv4=no. Reflection is disabled. Remove the advertisement when retiring the route.
+
 Use local name resolution to 192.168.254.50. For a DNS-independent test run
 `curl --resolve famlist.local:80:192.168.254.50 http://famlist.local/readyz`.
 A request via the Traefik ClusterIP from an ordinary pod must receive 403 even with a forged
