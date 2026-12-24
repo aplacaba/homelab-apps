@@ -2,9 +2,9 @@
 
 Household list app, source in the private repo `aplacaba/famlist`.
 
-**Not deployed yet.** The database, the credentials and the sealed secrets exist (2026-12-24).
-`clusters/pk3s/famlist/` is deliberately missing from the root `clusters/pk3s/kustomization.yaml`,
-so Flux ignores it. No migration has run and the database is empty.
+**Being rolled out (2026-12-24).** Flux applies everything except the Deployment: namespace, secrets,
+config, volume claim, Service and network policy. No migration has run and the database is empty.
+There is no route, and the `deny-ingress` NetworkPolicy blocks all inbound traffic.
 
 | What | Value |
 |---|---|
@@ -115,10 +115,10 @@ Pull secrets are read at pull time, so this one needs no restart.
 
 ## Before it can be deployed
 
-- Add the workload manifests here and `famlist` to the root kustomization. Pin the image by the digest
-  above for both the `migrate` initContainer and the app.
+- Add the Deployment. Pin the image by the digest above for both the `migrate` initContainer and the
+  app.
 - Use a Traefik `IngressRoute`. The upstream example uses a plain `Ingress`, which this repo doesn't.
-- Set `FAMLIST_DB_HOST=192.168.254.104`, and reference `ghcr-pull` in `imagePullSecrets`.
+- Reference `ghcr-pull` in `imagePullSecrets`.
 - Env vars are read only at start, so put the annotation on the **pod template** and bump it in the
   same commit as any re-seal of a database secret:
 
@@ -130,6 +130,5 @@ Pull secrets are read at pull time, so this one needs no restart.
           secrets-revision: "1"
   ```
 
-Not checked yet, because each needs something running in the cluster: the controller creating the
-three `Secret`s, a node pulling the image with `ghcr-pull`, database logins from a pod, and the real
-migrations.
+Not checked yet, because each needs something running in the cluster: a node
+pulling the image with `ghcr-pull`, database logins from a pod, and the real migrations.
