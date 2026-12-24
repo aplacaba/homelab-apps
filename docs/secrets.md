@@ -54,19 +54,29 @@ any committed `SealedSecret`. Export every key to an offline location (password 
 encrypted drive), never to this repo:
 
 ```bash
+umask 077
 kubectl get secret -n sealed-secrets -o custom-columns=NAME:.metadata.name --no-headers \
   | grep '^sealed-secrets-key' \
   | while read k; do kubectl get secret "$k" -n sealed-secrets -o yaml; echo '---'; done \
-  > ~/sealed-secrets-key-backup.yaml
-chmod 600 ~/sealed-secrets-key-backup.yaml
+  > ~/sealed-secrets-key-backup.new.yaml
+# check it (below), keep the previous export under a dated name, then:
+mv ~/sealed-secrets-key-backup.new.yaml ~/sealed-secrets-key-backup.yaml
 ```
 
-- The current backup is `~/sealed-secrets-key-backup.yaml`, re-exported 2026-11-26 with all six
-  keys (`sealed-secrets-key6bj8z` … `sealed-secrets-keydkwx7`). The June single-key export is kept
-  as `~/sealed-secrets-key-backup.2026-06-16.yaml`.
+- The current backup is `~/sealed-secrets-key-backup.yaml` on the operator workstation, re-exported
+  2026-12-24 with all seven keys (`sealed-secrets-key6bj8z` … `sealed-secrets-keyq2k5m`). It was
+  checked against the live keys, and every committed `SealedSecret` was decrypted offline from it.
+  Older exports are kept: `~/sealed-secrets-key-backup-2026-11-26.yaml` (six keys) and
+  `~/sealed-secrets-key-backup.2026-06-16.yaml` (one key).
+- **That file is a local copy, not an offline one.** Copy it to the password manager or an encrypted
+  drive after each export. No such copy is recorded yet.
 - The controller adds a key about every 30 days and keeps the old ones. Re-export after each
   rotation, because a `SealedSecret` sealed with a key that isn't in the backup can't be recovered
   after a rebuild.
+- To check an export, compare its key names with the live ones, including the newest. Then save each
+  document's `tls.key` as a PEM file in a private temporary directory and run
+  `kubeseal --recovery-unseal --recovery-private-key <a.pem,b.pem,…> < <sealedsecret.yaml> >/dev/null`
+  on the committed files. Without the redirect, that command prints the plaintext.
 - Keep the `echo '---'`. Without it, an export with several keys isn't valid multi-document YAML.
 - Re-export before touching the controller or upgrading k3s.
 
