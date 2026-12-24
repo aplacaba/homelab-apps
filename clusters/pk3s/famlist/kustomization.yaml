@@ -10,6 +10,7 @@ resources:
   - sealedsecret-ghcr-pull.yaml
   - pvc.yaml
   - service.yaml
+  - ingressroute.yaml
   - deployment.yaml
 
 # Famlist 1.0.0. Pins both the migrate initContainer and the app.
