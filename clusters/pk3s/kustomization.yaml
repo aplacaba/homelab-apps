@@ -9,6 +9,7 @@ resources:
   - cloudflared
   - cluster-digest
   - cv-datastar
+  - famlist
   - floci
   - flux-dashboard
   - flux-monitoring

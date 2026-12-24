@@ -69,6 +69,7 @@ and the data on them.
 | actual-budget | `actual-budget-data` (local-path) | 2Gi |
 | cl2actual | `cl2actual-data` (local-path) | 1Gi |
 | cluster-digest | `digest-data` (local-path) | 100Mi |
+| famlist | `famlist-media` (local-path) | 5Gi |
 | floci | `floci-data` (local-path) | 5Gi |
 | forgejo | `gitea-shared-storage` (local-path) | 10Gi |
 | forgejo-runner | `dind-data` (local-path) | 20Gi |

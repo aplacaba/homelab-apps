@@ -1,0 +1,14 @@
+# No inbound traffic to any pod here while Famlist has no route. k3s's policy
+# controller always lets a pod's own node through, so kubelet probes still work.
+# When the route is approved, add a rule for the Traefik pods (docs/famlist.md).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-ingress
+  namespace: famlist
+  labels:
+    app.kubernetes.io/name: famlist
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
