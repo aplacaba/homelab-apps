@@ -165,15 +165,16 @@ helmrepo_latest() {
   fi
 }
 
+# Keep both scans each week and preserve legacy weekly records.
+update_history() {
+  local history=$1 today=$2
+  jq -cs --slurpfile today "$today" \
+    'flatten | map(select(.date != $today[0].date)) + $today | .[-104:][]' \
+    "$history" > "$history.tmp" && mv "$history.tmp" "$history"
+}
+
 # Source the resolvers without running a scan in tests.
 [[ ${BASH_SOURCE[0]} == "$0" ]] || return 0
-
-# Biweekly gate: the CronJob fires weekly, but only even ISO weeks run the
-# scan — Kubernetes CronJobs have no "every 2 weeks" schedule.
-if (( 10#$(date +%V) % 2 != 0 )); then
-  echo "[digest] odd ISO week (W$(date +%V)) — biweekly cadence, skipping"
-  exit 0
-fi
 
 OUT_DIR="${OUT_DIR:-/data}"
 RAW_CONFIG="${RAW_CONFIG:-/config/raw-images.yaml}"
@@ -292,20 +293,17 @@ fi
 
 # ---------- history ---------------------------------------------------------
 
-WEEK="$(date +%G-W%V)"
+SCAN_DATE="$(date -u +%F)"
 summary="$(jq -s '{
   outdated: [.[] | select(.bump=="major" or .bump=="minor" or .bump=="patch")] | length,
   major: [.[] | select(.bump=="major")] | length,
   minor: [.[] | select(.bump=="minor")] | length,
   patch: [.[] | select(.bump=="patch")] | length}' "$ENTRIES")"
-jq -n --arg w "$WEEK" --argjson s "$summary" '$s + {week: $w}' > "$TMP/today.json"
+jq -n --arg day "$SCAN_DATE" --argjson s "$summary" '$s + {date: $day}' > "$TMP/today.json"
 
 HIST_FILE="$OUT_DIR/history.jsonl"
 touch "$HIST_FILE"
-# keep max one entry per week, last 52 weeks
-jq -cs --slurpfile today "$TMP/today.json" \
-  'flatten | map(select(.week != $today[0].week)) + $today | .[-52:][]' \
-  "$HIST_FILE" > "$HIST_FILE.tmp" && mv "$HIST_FILE.tmp" "$HIST_FILE" || fail "writing history"
+update_history "$HIST_FILE" "$TMP/today.json" || fail "writing history"
 
 # ---------- output ----------------------------------------------------------
 
