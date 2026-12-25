@@ -1,7 +1,7 @@
 # Cluster inventory
 
 What is running: versions and volumes. This is a snapshot, so update it when you bump something.
-Last read back from the cluster on 2026-09-13; versions updated through the 2026-11-26 upgrades.
+Security updates for Traefik, Cloudflared, monitoring and Forgejo verified on 2026-12-25.
 If this page and the manifests disagree, the manifests in `clusters/pk3s/` are right.
 
 ## Platform
@@ -18,7 +18,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 |---|---|---|---|
 | cert-manager | cert-manager | v1.21.3 | |
 | cv-datastar | cv-datastar | 0.3.0 | |
-| forgejo | forgejo | 17.3.3 | Forgejo 15.0.12 |
+| forgejo | forgejo | 17.3.5 | Forgejo 15.0.15 |
 | forgejo-runner | forgejo-runner | 0.7.6 | runner 13.2.2 (image override), docker 29.10-dind |
 | media | immich | 0.13.4 | Immich 3.4 |
 | monitoring | kube-prometheus-stack | 96.9.5 | operator 0.96.0, Prometheus 3.17.0, Alertmanager 0.35.1, Grafana 13.4.1 |
