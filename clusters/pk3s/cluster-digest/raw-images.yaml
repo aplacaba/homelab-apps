@@ -2,7 +2,7 @@
   image: actualbudget/actual-server:26.11.0
   ns: actual-budget
 - name: cloudflared
-  image: cloudflare/cloudflared:2026.11.2
+  image: cloudflare/cloudflared:2026.12.2
   ns: cloudflared
 - name: koito
   image: gabehf/koito:v0.3.2
