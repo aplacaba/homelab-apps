@@ -6,7 +6,7 @@ metadata:
   labels:
     app: floci
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -20,7 +20,7 @@ spec:
       terminationGracePeriodSeconds: 10
       containers:
         - name: floci
-          image: floci/floci:2.5.0
+          image: floci/floci:2.7.0
           ports:
             - containerPort: 4566
               name: aws

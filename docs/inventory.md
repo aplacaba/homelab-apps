@@ -37,10 +37,10 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 | cloudflared | 2026.12.2 |
 | cluster-digest | nginx 1.30.7-alpine, worker alpine/k8s:1.37.2 |
 | famlist | 1.2.0 (pinned by digest) |
-| floci | 2.5.0 |
+| floci | 2.7.0 |
 | koito | 0.3.2 |
-| multi-scrobbler | 0.21.3 |
-| watcharr | v4.4.0 |
+| multi-scrobbler | 0.21.7 |
+| watcharr | v4.6.1 |
 | windshift | 0.9.6 |
 | pve | proxy only |
 
@@ -50,7 +50,7 @@ Media Deployments (pinned 2026-11-26 to the digests running at the time):
 |---|---|
 | jellyfin | `version-12.4ubu2604` |
 | seerr | v3.5.2 |
-| shelfmark | v1.7.1 |
+| shelfmark | v1.9.1 |
 | immich valkey | 9.2 |
 | flaresolverr | v3.5.2 |
 | sonarr | `4.0.20.3014-ls5` |

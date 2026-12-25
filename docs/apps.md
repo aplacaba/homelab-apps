@@ -35,6 +35,8 @@ The FLOCI tool, raw manifests, image `floci/floci` pinned to an exact tag (it wa
 
 ## watcharr
 
+Since 4.5, API clients should use `/watched?tag=<id>` in place of `/tag/:id/watched`.
+
 A media watch list and tracker. Raw manifests, SQLite on a 5Gi PVC (`watcharr-data`). LAN
 `watcharr.local`.
 

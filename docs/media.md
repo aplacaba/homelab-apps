@@ -50,6 +50,8 @@ through Cloudflare.
 
 ## Image pinning and bumps
 
+Shelfmark 1.9.1 uses the `v1.9.1` image tag. Its offline config backup is in `~/backups/routine-2026-12-25/shelfmark.tgz` on the operator workstation.
+
 Never go back to `:latest` or floating tags. Until 2026-11-26, the *arr apps, qbittorrent,
 sabnzbd, flaresolverr and floci tracked `:latest` (gluetun `v3`) with `imagePullPolicy: Always`,
 so every container restart quietly pulled whatever upstream had published. They're now pinned to
