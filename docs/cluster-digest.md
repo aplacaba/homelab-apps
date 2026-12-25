@@ -14,7 +14,8 @@ upgrades anything. Upgrades still happen by editing this repo.
 
 ## How versions are resolved
 
-- **HelmReleases:** the running version is `status.lastAttemptedRevision`. The latest is the newest
+- **HelmReleases:** the running version is the deployed chart in
+  `status.history`. The latest is the newest
   stable version in the release's HelmRepository.
   - HTTP repos: parsed from `index.yaml` with awk. The first entry isn't always the newest stable
     one (cert-manager lists alphas at the top).
@@ -28,10 +29,14 @@ upgrades anything. Upgrades still happen by editing this repo.
     there).
   - The latest version comes from the `:latest` manifest's `org.opencontainers.image.version`
     label when the image sets one. LSIO images do, which gives the exact `<version>-ls<N>` build
-    without paging through thousands of tags. Otherwise it falls back to a paged tag list.
+    without paging through thousands of tags. If this label is missing or invalid, LSIO
+    images show `unknown`. Their historical tags mix unrelated version schemes.
+  - For other images, a missing or prerelease label triggers a stable tag search. Registry
+    errors, repeated pages or reaching the 50-page limit without a final page yield `unknown`.
+    Chart numbers describe the chart, even when the application image is overridden.
   - Images marked `note: pinned` (jellyfin) are never compared.
 - **Bump size:** major, minor or patch from the numeric fields. LSIO build numbers (`-ls<N>`,
-  including compound tags like `5.3.0_v2.1.2-ls487`) count as a fourth component. Tags that can't
+  including compound tags like `5.3.0_v2.1.2-ls487`) are compared after all upstream fields and the bundled library version. Tags that can't
   be compared (such as jellyfin's `version-12.4ubu2604`) show `unknown` rather than a false
   "outdated".
 
@@ -49,6 +54,9 @@ kubectl -n cluster-digest get pods,cronjob
 curl -s http://dash.local:30080/status.json
 # or: kubectl -n cluster-digest exec deploy/digest-dashboard -- wget -qO- localhost:8080/status.json
 ```
+
+Run `bash clusters/pk3s/cluster-digest/scripts/worker-test.sh` for offline regression tests.
+History is one JSON object per line. The worker flattens legacy arrays on its next scan.
 
 The page shows a stale-worker warning if `generated` is more than 16 days old. That's the one way
 it can fail without anyone noticing (the worker stopped running). To force a run after a merge:
