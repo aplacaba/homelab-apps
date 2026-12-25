@@ -10,6 +10,8 @@
 | **LAN SSH** | `ssh://git@192.168.254.50:30022` (NodePort) | — |
 | **Media for friends** | Pangolin VPS, not Cloudflare ([pangolin.md](pangolin.md)) | at the VPS |
 
+Cloudflared uses a pinned image. Verify its readiness probe and a public hostname after each rollout.
+
 Tunnel hostnames are set in Terraform (`terraform/tunnel.tf`, plus CNAMEs in `terraform/dns.tf`):
 `alacaba.org`, `cv.alacaba.org`, `cv.watchtoken.org`, `fgit.watchtoken.org`, `ssh.watchtoken.org`,
 `sync.watchtoken.org`, `budget.watchtoken.org` and `windshift.watchtoken.org`.
