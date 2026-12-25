@@ -20,7 +20,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 | cv-datastar | cv-datastar | 0.3.0 | |
 | forgejo | forgejo | 17.3.5 | Forgejo 15.0.15 |
 | forgejo-runner | forgejo-runner | 0.7.6 | runner 13.2.2 (image override), docker 29.10-dind |
-| media | immich | 0.13.4 | Immich 3.4 |
+| media | immich | 0.14.0 | Immich 4.0.1 (server and machine learning) |
 | monitoring | kube-prometheus-stack | 96.9.5 | operator 0.96.0, Prometheus 3.17.0, Alertmanager 0.35.1, Grafana 13.4.1 |
 | monitoring | loki / alloy | 7.8.0 / 1.17.0 | Loki 3.6.21 / Alloy v1.23.0 |
 | nextcloud | nextcloud | 9.4.6 | Nextcloud 35.0.3 |
