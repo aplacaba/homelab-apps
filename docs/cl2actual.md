@@ -94,6 +94,8 @@ This repo is public, so everything personal is sealed, including the config file
 
 ## Checks
 
+After a paired upgrade, check the Actual server version at `https://budget.watchtoken.org/info` and confirm the cl2actual start page still populates its account selector.
+
 ```bash
 kubectl -n cl2actual get pods                                   # both Ready
 kubectl -n cl2actual port-forward svc/cl2actual 8484:8484 &     # or browse cl2actual.local:30080
