@@ -6,6 +6,7 @@ resources:
   - rbac.yaml
   - pvc.yaml
   - cronjob.yaml
+  - verify-job.yaml
   - deployment.yaml
   - service.yaml
   - ingressroute.yaml
