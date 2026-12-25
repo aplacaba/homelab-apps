@@ -28,6 +28,7 @@ Everything is in `clusters/pk3s/monitoring/` (plus `flux-monitoring/`). Grafana 
   Positions are stored on the hostPath `/var/lib/alloy` (the chart default `/tmp/alloy` is lost on
   restart). `tail_from_end = true` only affects files with no saved position. The old
   `/run/promtail` hostPath on each node is a leftover and safe to delete.
+- In 96.9.5, node-exporter appends `extraArgs` to the default filesystem exclusions. Repeating either exclusion stops the exporter. Only add the textfile directory.
 - **node-exporter and alloy run on `k3s-media`** (they tolerate everything with `operator: Exists`),
   so metrics and logs from the media node are collected.
 - **The kube-prometheus-stack CRDs follow the chart** through `install/upgrade.crds: CreateReplace`.
