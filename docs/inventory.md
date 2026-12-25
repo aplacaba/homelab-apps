@@ -22,7 +22,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 | forgejo-runner | forgejo-runner | 0.7.6 | runner 13.2.2 (image override), docker 29.10-dind |
 | media | immich | 0.13.4 | Immich 3.4 |
 | monitoring | kube-prometheus-stack | 96.9.5 | operator 0.96.0, Prometheus 3.17.0, Alertmanager 0.35.1, Grafana 13.4.1 |
-| monitoring | loki / alloy | 7.7.0 / 1.17.0 | Loki 3.6.20 / Alloy v1.23.0 |
+| monitoring | loki / alloy | 7.8.0 / 1.17.0 | Loki 3.6.21 / Alloy v1.23.0 |
 | nextcloud | nextcloud | 9.4.6 | Nextcloud 35.0.3 |
 | pangolin | newt | 1.8.0 | newt 1.22.1 |
 | sealed-secrets | sealed-secrets | 2.22.0 | controller 0.41.2 |

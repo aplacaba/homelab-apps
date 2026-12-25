@@ -18,6 +18,9 @@ Everything is in `clusters/pk3s/monitoring/` (plus `flux-monitoring/`). Grafana 
 - **Grafana admin credentials are a SealedSecret** (`sealedsecret-grafana-admin.yaml`, keys
   `admin-user` and `admin-password`), used through `grafana.admin.existingSecret:
   grafana-admin-secret`. To rotate, re-seal that secret. Don't put a password in the HelmRelease.
+- Chart 7.8.0 still defaults to Loki 3.6.11. Keep the explicit 3.6.21 image pin.
+  Upgrade in place. The live StatefulSet deletes its PVC when scaled down or deleted.
+  Check both historical queries and fresh logs from each node after a rollout.
 - **Loki needs `auth_enabled: false`.** The chart defaults to `true`, which requires an
   `X-Scope-OrgID` tenant header, and Alloy pushes without one get a 401.
 - **Logs are collected by Alloy, not Promtail** (Promtail is EOL and was removed 2026-11-26).
