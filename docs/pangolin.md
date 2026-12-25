@@ -23,10 +23,9 @@ ports are open at home.
   HTTP resources are tunnelled.
 - Chart 1.6.0 and later ship no default resources, so requests and limits are set per instance.
   There's **no CPU limit**, because throttling quietly slows the WireGuard path.
-- Upgraded from 1.12.3 on 2026-11-26 (the VPS runs Pangolin server 1.21.1). Rollback means
-  reverting the commit (chart 1.4.0 / newt 1.12.3). The tunnel holds no state.
-- Next: newt 1.20.1 moves the main tunnel to netstack2 with gVisor RACK off, which fixes download
-  stalls after packet loss. Adopt it with a chart bump or `image.tag` once the chart catches up.
+- Chart 1.8.0 runs Newt 1.22.1 with Pangolin 1.21.1 on the VPS. After an upgrade, check
+  `https://watchtoken.org/System/Info/Public` through the tunnel. The Deployment has no
+  readiness probe for the remote connection. Revert to chart 1.6.0 (Newt 1.20.0) for rollback.
 
 ## VPS side (not managed by GitOps)
 
