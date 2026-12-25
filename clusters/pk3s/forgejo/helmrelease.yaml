@@ -5,6 +5,16 @@ metadata:
   namespace: forgejo
 spec:
   interval: 1h
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: forgejo
+            patch: |-
+              - op: replace
+                path: /spec/replicas
+                value: 0
   chart:
     spec:
       chart: forgejo
@@ -19,9 +29,8 @@ spec:
 
     gitea:
       admin:
-        username: forgejo-admin
-        password: admin123
-        email: admin@forgejo.local
+        # The existing admin account is managed in Forgejo. Skip bootstrap and password resets.
+        username: ""
       config:
         server:
           DOMAIN: fgit.watchtoken.org
