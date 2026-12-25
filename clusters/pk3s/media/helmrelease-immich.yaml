@@ -53,6 +53,7 @@ spec:
     server:
       controllers:
         main:
+          replicas: 0
           containers:
             main:
               resources:
