@@ -18,6 +18,8 @@ Any other public request gets a 404 from the tunnel. To publish an app, add its 
 
 ## Traefik
 
+- Chart 43.4.0 includes the Traefik v3.8.3 security fixes. Verify LAN and tunnel routes after rollout.
+
 - The chart is in `clusters/pk3s/traefik/` (versions in [inventory.md](inventory.md)), NodePort
   30080 (`web`) and 30443 (`websecure`).
 - `providers.kubernetesCRD.allowCrossNamespace: true`, so any IngressRoute can use Services and
