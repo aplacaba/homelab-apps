@@ -39,6 +39,9 @@ Any other public request gets a 404 from the tunnel. To publish an app, add its 
 
 ## TLS
 
+- cert-manager 1.22 renders all six CRDs through Helm templates with `crds.enabled: true`.
+  Verify all three Certificates and their issuers after an upgrade, including the self-signed PVE issuer.
+
 - **`*.watchtoken.org`:** a wildcard `Certificate` in the `traefik` namespace (cert-manager,
   Let's Encrypt DNS-01 through Cloudflare) wired to the `default` TLSStore. An IngressRoute only
   needs `entryPoints: [websecure]` and `tls: {}`, with no per-route `secretName`.

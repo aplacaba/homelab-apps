@@ -16,7 +16,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 
 | Namespace | Release | Chart | App |
 |---|---|---|---|
-| cert-manager | cert-manager | v1.21.3 | |
+| cert-manager | cert-manager | v1.22.0 | |
 | cv-datastar | cv-datastar | 0.3.0 | |
 | forgejo | forgejo | 17.3.5 | Forgejo 15.0.15 |
 | forgejo-runner | forgejo-runner | 0.7.6 | runner 13.2.2 (image override), docker 29.10-dind |
