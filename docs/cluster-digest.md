@@ -15,8 +15,8 @@ upgrades anything. Upgrades still happen by editing this repo.
 ## How versions are resolved
 
 - **HelmReleases:** the running version is the deployed chart in
-  `status.history`. The latest is the newest
-  stable version in the release's HelmRepository.
+  `status.history`. The latest is the newest stable version in the release's HelmRepository.
+  These are chart versions, even when the application image is overridden.
   - HTTP repos: parsed from `index.yaml` with awk. The first entry isn't always the newest stable
     one (cert-manager lists alphas at the top).
   - OCI repos: through the registry tag API (`registry-1.docker.io`, `ghcr.io`, `codeberg.org`,
@@ -33,11 +33,10 @@ upgrades anything. Upgrades still happen by editing this repo.
     images show `unknown`. Their historical tags mix unrelated version schemes.
   - For other images, a missing or prerelease label triggers a stable tag search. Registry
     errors, repeated pages or reaching the 50-page limit without a final page yield `unknown`.
-    Chart numbers describe the chart, even when the application image is overridden.
   - Images marked `note: pinned` (jellyfin) are never compared.
 - **Bump size:** major, minor or patch from the numeric fields. LSIO build numbers (`-ls<N>`,
-  including compound tags like `5.3.0_v2.1.2-ls487`) are compared after all upstream fields and the bundled library version. Tags that can't
-  be compared (such as jellyfin's `version-12.4ubu2604`) show `unknown` rather than a false
+  including compound tags like `5.3.0_v2.1.2-ls487`) are compared after all upstream fields and
+  the bundled library version. Tags that can't be compared (such as jellyfin's `version-12.4ubu2604`) show `unknown` rather than a false
   "outdated".
 
 ## Editing
