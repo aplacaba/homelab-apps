@@ -50,6 +50,8 @@ through Cloudflare.
 
 ## Image pinning and bumps
 
+Offline config archives for the December 25 media upgrades are in `~/backups/media-2026-12-25/<app>.tgz` on the operator workstation. Stop the affected Deployment through Git before restoring its config. The download clients share one Deployment and have separate archives.
+
 Shelfmark 1.9.1 uses the `v1.9.1` image tag. Its offline config backup is in `~/backups/routine-2026-12-25/shelfmark.tgz` on the operator workstation.
 
 Never go back to `:latest` or floating tags. Until 2026-11-26, the *arr apps, qbittorrent,

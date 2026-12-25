@@ -44,7 +44,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 | windshift | 0.9.6 |
 | pve | proxy only |
 
-Media Deployments (pinned 2026-11-26 to the digests running at the time):
+Media Deployments (LinuxServer builds updated 2026-12-25):
 
 | App | Tag |
 |---|---|
@@ -53,9 +53,9 @@ Media Deployments (pinned 2026-11-26 to the digests running at the time):
 | shelfmark | v1.9.1 |
 | immich valkey | 9.2 |
 | flaresolverr | v3.5.2 |
-| sonarr | `4.0.20.3014-ls5` |
+| sonarr | `4.0.20.3014-ls10` |
 | radarr | `7.0.3.10918-ls328` |
-| lidarr | `3.1.6.5079-ls49` |
+| lidarr | `3.1.6.5079-ls54` |
 | prowlarr | `3.0.2.5780-ls169` |
 | bazarr | `v1.6.2-ls373` |
 | download pod | gluetun v3.41.3, qbittorrent `5.3.0_v2.1.2-ls487`, sabnzbd `5.1.3-ls281` |
