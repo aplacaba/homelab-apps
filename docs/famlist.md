@@ -1,6 +1,6 @@
 # Famlist
 
-Household library for movies, books, TV series, links and memes. Source in the private repo
+Household library for movies, books, TV series, games, links and memes. Source in the private repo
 `aplacaba/famlist`. Raw manifests in `clusters/pk3s/famlist/`, adapted from the app repo's
 `deploy/kubernetes/` (reference: its `docs/deployment.md`).
 
@@ -8,7 +8,7 @@ Household library for movies, books, TV series, links and memes. Source in the p
 
 | What | Value |
 |---|---|
-| Image | `ghcr.io/aplacaba/famlist@sha256:ae1c1fe3a6bee2c2b38c51c1b1708c5af67c2c2c4190b6e8dbd387b85f0d0fe1` (1.2.0, commit `60df792`, linux/amd64, private package). Set once, in `kustomization.yaml` under `images`, for both containers |
+| Image | `ghcr.io/aplacaba/famlist@sha256:634d03c7104f878aaf9940845b14d1e3e277284e5d13d6657d21d0c6f585e83c` (1.4.0, commit `69f8bc0`, linux/amd64, private package). Set once, in `kustomization.yaml` under `images`, for both containers |
 | Database | `famlist` on the central PostgreSQL, `192.168.254.104:5432` ([postgres.md](postgres.md)) |
 | Files | PVC `famlist-media`, 5Gi `local-path` on `k3s-master`, mounted at `/data/media`. Uploads, covers and thumbnails |
 | Service | `famlist`, port 80 → 8080, cluster-internal |
@@ -61,7 +61,7 @@ Neither role has cluster-wide attributes, and `PUBLIC` can't connect to `famlist
 - **Don't rerun `setup.sh` casually.** It resets both role passwords, which belong to the whole
   server, even when it is pointed at another database such as `famlist_restore`. Pass it the current
   passwords from the wallet if you need it.
-- The server offers TLS, but Famlist 1.2.0 doesn't ask for it. The login is still SCRAM; the data
+- The server offers TLS, but Famlist 1.4.0 doesn't ask for it. The login is still SCRAM; the data
   crosses the LAN unencrypted.
 
 ## Secrets
@@ -167,8 +167,8 @@ The two scripts below use Famlist's own `backup.sh` and `restore.sh`, unmodified
 version. Export it into an empty directory, save the scripts next to it and run them there with bash:
 
 ```bash
-mkdir ~/famlist-v1.2.0 && git -C ~/projects/famlist archive v1.2.0 | tar -x -C ~/famlist-v1.2.0
-cd ~/famlist-v1.2.0
+mkdir ~/famlist-v1.4.0 && git -C ~/projects/famlist archive v1.4.0 | tar -x -C ~/famlist-v1.4.0
+cd ~/famlist-v1.4.0
 ```
 
 ### Make a backup
@@ -223,7 +223,7 @@ temporary `DOCKER_CONFIG`). Run it as `bash drill.sh <stamp>`:
 set -euo pipefail
 umask 077
 stamp=$1 source=${2:-$HOME/backups/famlist}
-image=ghcr.io/aplacaba/famlist@sha256:ae1c1fe3a6bee2c2b38c51c1b1708c5af67c2c2c4190b6e8dbd387b85f0d0fe1
+image=ghcr.io/aplacaba/famlist@sha256:634d03c7104f878aaf9940845b14d1e3e277284e5d13d6657d21d0c6f585e83c
 d=famlist-drill port=55432 work=$(mktemp -d ~/.cache/famlist-drill.XXXXXX)
 admin_pw=$(openssl rand -hex 16) mig_pw=$(openssl rand -hex 16) run_pw=$(openssl rand -hex 16)
 cleanup() {
