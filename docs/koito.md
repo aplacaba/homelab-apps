@@ -24,7 +24,7 @@ LAN. Nothing here is exposed publicly.
 | Component | Version | Namespace | Route |
 |---|---|---|---|
 | Koito | `gabehf/koito:v0.3.2` | `koito` | `http://koito.local:30080` (LAN) |
-| Multi-Scrobbler | `foxxmd/multi-scrobbler:0.21.3` | `multi-scrobbler` | `http://scrobbler.local:30080` (LAN) |
+| Multi-Scrobbler | `foxxmd/multi-scrobbler:0.21.7` | `multi-scrobbler` | `http://scrobbler.local:30080` (LAN) |
 
 Add `192.168.254.50 koito.local scrobbler.local` to `/etc/hosts` on client machines.
 

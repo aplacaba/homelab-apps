@@ -6,7 +6,7 @@ metadata:
   labels:
     app: multi-scrobbler
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -30,7 +30,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: multi-scrobbler
-          image: foxxmd/multi-scrobbler:0.21.3
+          image: foxxmd/multi-scrobbler:0.21.7
           ports:
             - containerPort: 9078
               name: http
