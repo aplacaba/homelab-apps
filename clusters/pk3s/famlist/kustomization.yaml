@@ -14,11 +14,11 @@ resources:
   - ingressroute.yaml
   - deployment.yaml
 
-# Famlist 1.2.0. Pins both the migrate initContainer and the app.
+# Famlist 1.4.0. Pins both the migrate initContainer and the app.
 images:
   - name: famlist
     newName: ghcr.io/aplacaba/famlist
-    digest: sha256:ae1c1fe3a6bee2c2b38c51c1b1708c5af67c2c2c4190b6e8dbd387b85f0d0fe1
+    digest: sha256:634d03c7104f878aaf9940845b14d1e3e277284e5d13d6657d21d0c6f585e83c
 
 # Rendered with a content-hash suffix, so a config change restarts the pod.
 configMapGenerator:
