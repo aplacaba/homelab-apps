@@ -54,10 +54,10 @@ Media Deployments (LinuxServer builds updated 2026-12-25):
 | immich valkey | 9.2 |
 | flaresolverr | v3.5.2 |
 | sonarr | `4.0.20.3014-ls10` |
-| radarr | `7.0.3.10918-ls328` |
+| radarr | `7.1.2.11103-ls332` |
 | lidarr | `3.1.6.5079-ls54` |
-| prowlarr | `3.0.2.5780-ls169` |
-| bazarr | `v1.6.2-ls373` |
+| prowlarr | `3.2.1.5871-ls174` |
+| bazarr | `v1.6.3-ls378` |
 | download pod | gluetun v3.41.3, qbittorrent `5.3.0_v2.1.2-ls487`, sabnzbd `5.1.3-ls281` |
 
 ## Persistent volumes
