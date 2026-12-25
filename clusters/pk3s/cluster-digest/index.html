@@ -66,7 +66,7 @@
 <body>
 <div class="wrap">
   <h1>cluster digest</h1>
-  <div class="sub">running vs available versions &middot; worker runs biweekly (Sat 04:00, even ISO weeks)</div>
+  <div class="sub">running vs available versions &middot; checks every Wednesday and Saturday at noon (Manila time)</div>
 
   <div class="chips" id="chips"></div>
   <input type="text" id="filter" placeholder="filter by name, namespace, kind…">
@@ -79,7 +79,7 @@
   </table>
 
   <canvas id="spark" width="1000" height="120"></canvas>
-  <div class="spark-label">outdated entries over time (weekly worker runs)</div>
+  <div class="spark-label">outdated entries over time (twice a week)</div>
 
   <footer id="footer"></footer>
 </div>
@@ -127,9 +127,9 @@ function render(data) {
   fill("");
   document.getElementById("filter").addEventListener("input", ev => fill(ev.target.value.trim()));
 
-  // staleness: warn if the worker hasn't run in 16+ days (biweekly cadence)
+  // Allow one day beyond the longest scheduled interval.
   const ageDays = (Date.now() - new Date(data.generated).getTime()) / 86400000;
-  document.getElementById("footer").innerHTML = ageDays > 16
+  document.getElementById("footer").innerHTML = ageDays > 5
     ? `&bull; <span class="stale">worker is stale — last ran ${Math.floor(ageDays)} days ago. Is the CronJob alive?</span>`
     : `&bull; last checked ${Math.floor(ageDays)} day${Math.floor(ageDays) === 1 ? "" : "s"} ago (${esc(data.generated)})`;
 
@@ -163,7 +163,7 @@ function drawSpark(hist) {
   const last = hist[hist.length - 1];
   if (last) {
     ctx.fillStyle = "#8b949e"; ctx.font = "12px sans-serif";
-    ctx.fillText(`${last.outdated} outdated · ${last.week}`, pad + 4, pad + 12);
+    ctx.fillText(`${last.outdated} outdated · ${last.date ?? last.week}`, pad + 4, pad + 12);
   }
 }
 

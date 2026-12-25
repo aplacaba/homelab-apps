@@ -8,8 +8,8 @@ upgrades anything. Upgrades still happen by editing this repo.
 | Piece | Detail |
 |---|---|
 | Dashboard | `digest-dashboard` (nginx 1.30.7-alpine, 10m CPU / 32Mi) serving one static page that fetches `/status.json` from the PVC. **Never go below nginx 1.30.7** (CVE-2026-123007/Nginx2Shell) |
-| Worker | CronJob `digest-worker` (alpine/k8s:1.37.2) on **Saturdays at 04:00, even ISO weeks only**. CronJob schedules can't express "every two weeks", so the script exits on odd weeks |
-| Storage | `digest-data` (100Mi local-path) holding `status.json` and `history.jsonl` (one summary per week, at most 52) |
+| Worker | CronJob `digest-worker` (alpine/k8s:1.37.2) on **Wednesdays and Saturdays at noon Manila time** (04:00 UTC) |
+| Storage | `digest-data` (100Mi local-path) holding `status.json` and `history.jsonl` (one summary per scan date in UTC, at most 104) |
 | RBAC | read-only ClusterRole (helmreleases, helmrepositories, deployments), plus a flux-system Role restricted by `resourceNames` to `forgejo-registry-auth` |
 
 ## How versions are resolved
@@ -57,7 +57,5 @@ curl -s http://dash.local:30080/status.json
 Run `bash clusters/pk3s/cluster-digest/scripts/worker-test.sh` for offline regression tests.
 History is one JSON object per line. The worker flattens legacy arrays on its next scan.
 
-The page shows a stale-worker warning if `generated` is more than 16 days old. That's the one way
-it can fail without anyone noticing (the worker stopped running). To force a run after a merge:
-`kubectl -n cluster-digest create job --from=cronjob/digest-worker manual-$(date +%s)`. The
-every-two-weeks check still applies, so on odd weeks the job exits right away by design.
+The page warns when the last scan is more than five days old. A repeat scan on the same
+UTC date replaces that day's summary. Older weekly entries retain their original labels.

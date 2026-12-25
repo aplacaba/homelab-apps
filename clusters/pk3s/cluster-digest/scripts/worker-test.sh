@@ -39,4 +39,11 @@ mode=success
 expect null "$(registry_latest linuxserver/lidarr example.org lsio 2>/dev/null)"
 image_label() { echo 5.3.2_v2.1.3-ls496; }
 expect 5.3.2_v2.1.3-ls496 "$(registry_lookup linuxserver/qbittorrent example.org lsio)"
+# Wednesday and Saturday survive together. A repeat replaces only its date.
+echo '[{"week":"2026-W52"}]' > "$TMP/history"
+for day in 2026-12-30 2027-01-02 2027-01-02; do
+  jq -n --arg day "$day" '{date:$day}' > "$TMP/today"
+  update_history "$TMP/history" "$TMP/today"
+done
+expect '2026-W52,2026-12-30,2027-01-02' "$(jq -rs 'map(.date // .week) | join(",")' "$TMP/history")"
 echo 'Worker regression tests passed'

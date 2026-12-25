@@ -4,8 +4,8 @@ metadata:
   name: digest-worker
   namespace: cluster-digest
 spec:
-  # Saturdays 04:00; the script exits early on odd ISO weeks (biweekly)
-  schedule: "0 4 * * 6"
+  timeZone: Asia/Manila
+  schedule: "0 12 * * 3,6"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 2

@@ -85,7 +85,7 @@ Each app directory is one of two shapes. A **Helm app** has `namespace.yaml`, `h
 | `sealed-secrets` | SealedSecrets controller | — | [secrets.md](secrets.md) |
 | `monitoring` | kube-prometheus-stack, Loki, Alloy, Grafana, Alertmanager → Telegram | LAN `grafana.local` | [monitoring.md](monitoring.md) |
 | `flux-monitoring` | PodMonitors for the Flux controllers | — | [monitoring.md](monitoring.md) |
-| `cluster-digest` | Version-drift dashboard and a biweekly check worker | LAN `dash.local` | [cluster-digest.md](cluster-digest.md) |
+| `cluster-digest` | Version-drift dashboard and a twice-weekly check worker | LAN `dash.local` | [cluster-digest.md](cluster-digest.md) |
 | `forgejo` | Git, Actions and OCI registry | public `fgit.watchtoken.org`, SSH | [forgejo.md](forgejo.md) |
 | `forgejo-runner` | CI runner with a DinD sidecar | — | [forgejo.md](forgejo.md) |
 | `windshift` | Work management (Jira alternative) | public `windshift.watchtoken.org` only | [windshift.md](windshift.md) |
