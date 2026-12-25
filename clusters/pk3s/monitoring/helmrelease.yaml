@@ -15,7 +15,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: "93.11.0"
+      version: "96.9.5"
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
@@ -98,7 +98,7 @@ spec:
     # ---------------------------------------------------------------
     grafana:
       enabled: true
-      replicas: 0
+      replicas: 1
       defaultDashboardsEnabled: true
       admin:
         existingSecret: grafana-admin-secret
