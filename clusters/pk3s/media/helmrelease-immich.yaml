@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: immich
-      version: 0.13.4
+      version: 0.14.0
       sourceRef:
         kind: HelmRepository
         name: immich
@@ -20,7 +20,7 @@ spec:
         containers:
           main:
             image:
-              tag: v3.4.2
+              tag: v4.0.1
             env:
               DB_HOSTNAME: 192.168.254.104
               DB_PORT: "5432"
@@ -41,7 +41,7 @@ spec:
         main:
           containers:
             main:
-              # Chart 0.13.4 defaults to 9.1.2-alpine; keep tag + digest together.
+              # Keep the existing Valkey tag and digest together across the v4 migration.
               image:
                 tag: 9.2-alpine@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
               resources:
@@ -53,7 +53,6 @@ spec:
     server:
       controllers:
         main:
-          replicas: 0
           containers:
             main:
               resources:

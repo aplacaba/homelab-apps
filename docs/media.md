@@ -48,6 +48,21 @@ through Cloudflare.
 - **Migration staging backups** are in `/home/backups/media-migration` on the node (configs tar,
   immich dump, immich library tar).
 
+## Immich v4
+
+Chart 0.14.0 pins both images to v4.0.1 through the shared controller values. It sets
+`IMMICH_CONFIG_MACHINE_LEARNING_URLS` to `http://immich-machine-learning:3003`, overriding
+the admin UI. The server mounts ephemeral `/cache` alongside the existing `/data` claim.
+ML downloads v2 models on demand. Mobile clients need v3 or v4. See the
+[upstream migration guide](https://immich.app/blog/v4-migration).
+
+The 2026-12-25 pre-v4 snapshot pairs the PostgreSQL dump at
+`~/backups/immich/pre-v4-20261225/immich.dump` on the operator workstation with
+`library/` alongside it on that workstation (rsync with `--fake-super` for owner metadata).
+The latter is a copy of the entire library PVC. For rollback, stop the server in Git with
+`server.controllers.main.replicas: 0`, preserve any new uploads, restore both snapshots,
+then restore chart 0.13.4 and image v3.4.2 and remove the replica override.
+
 ## Image pinning and bumps
 
 Offline config archives for the December 25 media upgrades are in `~/backups/media-2026-12-25/<app>.tgz` on the operator workstation. Stop the affected Deployment through Git before restoring its config. The download clients share one Deployment and have separate archives.
