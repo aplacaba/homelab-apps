@@ -45,8 +45,10 @@ should print the Forgejo greeting.
 
 ## Version policy (LTS)
 
-Forgejo stays on the **15.0 LTS** line (supported until 2027-07-15). Chart 17.3.3 ships 15.x, so
-there's no image override. This was decided 2026-11-26 instead of moving to 17.0, a short-lived
+The offline PVC archive and PostgreSQL dump before 15.0.15 are in `~/backups/forgejo/pre-15.0.15/`. Restore both together if a database rollback is needed.
+
+Forgejo stays on the **15.0 LTS** line (supported until 2027-07-15). Chart 17.3.5 ships 15.0.14, so
+image.tag pins 15.0.15. Remove the override when the chart ships an equal or newer 15.0 LTS release. The LTS policy was chosen 2026-11-26 instead of moving to 17.0, a short-lived
 stable release (EOL 2027-01-28) that would force 18 and then 19 within months. The next major hop
 is planned as **15 → 19 LTS** (19.0 is due 2027-04-15).
 
