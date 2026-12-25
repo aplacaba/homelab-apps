@@ -1,5 +1,5 @@
 - name: actual-budget
-  image: actualbudget/actual-server:26.11.0
+  image: actualbudget/actual-server:26.12.0
   ns: actual-budget
 - name: cloudflared
   image: cloudflare/cloudflared:2026.12.2

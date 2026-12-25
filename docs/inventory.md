@@ -32,8 +32,8 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 
 | App | Image version |
 |---|---|
-| actual-budget | 26.11.0 |
-| cl2actual | `sha-92d78c3` until the first release, then set by Flux image automation; actual-http-api 26.11.0 (must match actual-budget) |
+| actual-budget | 26.12.0 |
+| cl2actual | `sha-92d78c3` until the first release, then set by Flux image automation; actual-http-api 26.12.0 (must match actual-budget) |
 | cloudflared | 2026.12.2 |
 | cluster-digest | nginx 1.30.7-alpine, worker alpine/k8s:1.37.2 |
 | famlist | 1.2.0 (pinned by digest) |

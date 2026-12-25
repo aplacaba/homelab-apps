@@ -6,7 +6,7 @@ metadata:
   labels:
     app: actual-budget
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -20,7 +20,7 @@ spec:
       terminationGracePeriodSeconds: 10
       containers:
         - name: actual-budget
-          image: actualbudget/actual-server:26.11.0
+          image: actualbudget/actual-server:26.12.0
           ports:
             - containerPort: 5006
               name: http
