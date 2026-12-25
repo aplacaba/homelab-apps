@@ -7,7 +7,7 @@ Everything is in `clusters/pk3s/monitoring/` (plus `flux-monitoring/`). Grafana 
 |---|---|
 | kube-prometheus-stack | Prometheus (7d retention), Alertmanager, Grafana, node-exporter |
 | Loki | single-tenant (`loki.auth_enabled: false`) |
-| Alloy | log-collector DaemonSet (`helmrelease-alloy.yaml`), runs on both nodes |
+| Alloy | Loki file collection on both nodes via a DaemonSet (`helmrelease-alloy.yaml`) |
 | Alerts | Alertmanager → Telegram; Flux failure rules in `prometheusrule-flux.yaml` |
 | Dashboards | managed with Terraform from `terraform/grafana/` ([terraform.md](terraform.md#grafana-dashboards)) |
 
