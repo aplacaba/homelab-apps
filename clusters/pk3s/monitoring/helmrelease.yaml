@@ -98,7 +98,7 @@ spec:
     # ---------------------------------------------------------------
     grafana:
       enabled: true
-      replicas: 1
+      replicas: 0
       defaultDashboardsEnabled: true
       admin:
         existingSecret: grafana-admin-secret
