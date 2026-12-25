@@ -6,7 +6,7 @@ metadata:
   labels:
     app: shelfmark
 spec:
-  replicas: 1
+  replicas: 0
   # SQLite in /config: never let old and new pods share it during a rollout
   strategy:
     type: RollingUpdate
