@@ -26,7 +26,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 | nextcloud | nextcloud | 9.4.6 | Nextcloud 35.0.3 |
 | pangolin | newt | 1.6.0 | newt 1.20.0 |
 | sealed-secrets | sealed-secrets | 2.22.0 | controller 0.41.2 |
-| traefik | traefik | 43.0.0 | Traefik v3.8.0 |
+| traefik | traefik | 43.4.0 | Traefik v3.8.3 |
 
 ## Raw-manifest apps
 
