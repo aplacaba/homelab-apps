@@ -6,6 +6,10 @@ PostgreSQL (`192.168.254.104`, database and role `forgejo`, not a superuser). Th
 `gitea-shared-storage` PVC is 10Gi. Services: `forgejo-http:3000` and `forgejo-ssh:22`. Versions
 are in [inventory.md](inventory.md).
 
+## Admin login
+
+An empty `gitea.admin.username` disables chart-managed account creation and password resets. The existing login stays in PostgreSQL. Manage the account in Forgejo. Do not revert to the old inline credentials.
+
 ## Registry: pull from the public hostname
 
 App CI pushes images to `10.43.55.141:3000`, the `forgejo-http` ClusterIP over plain HTTP. The
