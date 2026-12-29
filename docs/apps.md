@@ -39,13 +39,14 @@ The FLOCI tool, raw manifests, image `floci/floci` pinned to an exact tag (it wa
 
 Karaoke songbook and live party queue for the Platinum LX15. Source and image builds are in the
 private repo `aplacaba/lx15-songbook`. Raw manifests, public `songbook.watchtoken.org`, LAN
-`songbook.local`. Guests use `/`, the person with the remote uses `/operator`, and `/qr` prints the
-guest card.
+`songbook.local`. Guests use `/`, the person with the remote uses `/operator`, `/qr` prints the
+guest card, and `/admin` manages songs, volume imports and backups.
 
 - **Access:** anyone can read the catalog and queue. Requests, completions and favorites need the
-  party PIN, sealed as `party-pin` in `lx15-songbook`. The plaintext is in the desktop wallet:
-  `secret-tool lookup service lx15-songbook account party-pin`. To change it, store a new value,
-  re-seal, and bump `secrets-revision`.
+  party PIN. `/admin` needs a separate admin PIN, so guests with the party PIN can't edit songs or
+  download the database. They are sealed as `party-pin` and `admin-pin` in `lx15-songbook`. The
+  plaintext is in the desktop wallet: `secret-tool lookup service lx15-songbook account <key>`. To
+  change one, store a new value, re-seal that key with `--merge-into`, and bump `secrets-revision`.
 - **Image:** `ghcr.io/aplacaba/lx15-songbook:<X.Y.Z>`, published by a `vX.Y.Z` tag in the app repo.
   To upgrade, change the tag here and in [inventory.md](inventory.md).
 - **`ghcr-pull`** holds the same `read:packages` token as Famlist (wallet entry `service=famlist
@@ -53,6 +54,10 @@ guest card.
   [rotate it](famlist.md#rotate-the-ghcr-token), re-seal it for this namespace too.
 - **Data:** SQLite on a 1Gi PVC (`lx15-songbook-data`, reclaim `Delete`). An empty volume is seeded
   from the image, but favorites, custom songs and the queue exist only on the volume.
+- **Backups are manual.** Download them from `/admin`. To restore custom songs and favorites, import
+  the CSV there. To restore the full database, set `replicas: 0` in Git, replace `songbook.db` in the
+  PV's directory on its node with the backup, owned by 10001:10001, delete `songbook.db-wal` and
+  `songbook.db-shm`, then set `replicas: 1`.
 - **One replica with `Recreate`.** Live updates are published from memory, so a second pod would
   miss them. Phones reconnect by themselves after a restart.
 

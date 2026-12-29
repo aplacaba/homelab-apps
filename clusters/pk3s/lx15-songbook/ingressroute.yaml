@@ -21,7 +21,7 @@ spec:
         - name: lx15-songbook
           port: 8080
 ---
-# Guests scan the QR card on any network. Reads are public; writes need PARTY_PIN.
+# Guests scan the QR card on any network. Reads are public; writes need PARTY_PIN or ADMIN_PIN.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
