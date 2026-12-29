@@ -73,6 +73,15 @@ resource "cloudflare_dns_record" "windshift_watchtoken" {
   proxied = true
 }
 
+resource "cloudflare_dns_record" "songbook_watchtoken" {
+  zone_id = data.cloudflare_zone.watchtoken_org.id
+  name    = "songbook"
+  content = "${cloudflare_zero_trust_tunnel_cloudflared.main.id}.cfargotunnel.com"
+  type    = "CNAME"
+  ttl     = 1
+  proxied = true
+}
+
 resource "cloudflare_dns_record" "cv_alacaba" {
   zone_id = data.cloudflare_zone.alacaba_org.id
   name    = "cv"

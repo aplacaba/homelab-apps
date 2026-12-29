@@ -39,6 +39,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 | famlist | 1.5.0 (pinned by digest) |
 | floci | 2.7.0 |
 | koito | 0.3.2 |
+| lx15-songbook | 0.1.0 |
 | multi-scrobbler | 0.21.7 |
 | watcharr | v4.6.1 |
 | windshift | 0.9.6 |
@@ -75,6 +76,7 @@ and the data on them.
 | forgejo | `gitea-shared-storage` (local-path) | 10Gi |
 | forgejo-runner | `dind-data` (local-path) | 20Gi |
 | koito | `koito-data` (local-path) | 5Gi |
+| lx15-songbook | `lx15-songbook-data` (local-path) | 1Gi |
 | multi-scrobbler | `multi-scrobbler-data` (local-path) | 2Gi |
 | watcharr | `watcharr-data` (local-path) | 5Gi |
 | windshift | `windshift-data` (local-path) | 5Gi |

@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lx15-songbook
+  namespace: lx15-songbook
+  labels:
+    app.kubernetes.io/name: lx15-songbook
+spec:
+  # One replica only: SQLite lives on a ReadWriteOnce volume, and live queue
+  # events are published from memory by a single process.
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lx15-songbook
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lx15-songbook
+      annotations:
+        # Bump after re-sealing lx15-songbook, or to restart the pod from Git.
+        secrets-revision: "1"
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: lx15-songbook
+          image: ghcr.io/aplacaba/lx15-songbook:0.1.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PARTY_PIN
+              valueFrom:
+                secretKeyRef: {name: lx15-songbook, key: party-pin}
+          volumeMounts:
+            # The only writable path, including SQLite's temporary files.
+            - name: data
+              mountPath: /data
+          # The first start seeds about 21,000 songs before it listens.
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          # /readyz also needs the SQLite database.
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: lx15-songbook-data

@@ -1,0 +1,14 @@
+# Catalog, custom songs, favorites and the party queue. Reclaim is Delete:
+# removing this app from the root kustomization deletes the data.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lx15-songbook-data
+  namespace: lx15-songbook
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: local-path

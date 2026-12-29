@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lx15-songbook
+  namespace: lx15-songbook
+  labels:
+    app.kubernetes.io/name: lx15-songbook
+spec:
+  selector:
+    app.kubernetes.io/name: lx15-songbook
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

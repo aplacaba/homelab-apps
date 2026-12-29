@@ -14,7 +14,7 @@ Cloudflared uses a pinned image. Verify its readiness probe and a public hostnam
 
 Tunnel hostnames are set in Terraform (`terraform/tunnel.tf`, plus CNAMEs in `terraform/dns.tf`):
 `alacaba.org`, `cv.alacaba.org`, `cv.watchtoken.org`, `fgit.watchtoken.org`, `ssh.watchtoken.org`,
-`sync.watchtoken.org`, `budget.watchtoken.org` and `windshift.watchtoken.org`.
+`sync.watchtoken.org`, `budget.watchtoken.org`, `windshift.watchtoken.org` and `songbook.watchtoken.org`.
 Any other public request gets a 404 from the tunnel. To publish an app, add its hostname there
 (see [terraform.md](terraform.md)) as well as its IngressRoute.
 
