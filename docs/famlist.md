@@ -139,7 +139,7 @@ can't open new database connections.
 
 Create a classic token with only `read:packages`, then store it with
 `secret-tool store --label='Famlist GHCR pull token (read:packages)' service famlist account ghcr-pull`
-(it prompts for the value). Re-seal, merge, confirm a pull works, and only then revoke the old token.
+(it prompts for the value). Re-seal here and for [lx15-songbook](apps.md#lx15-songbook), which uses the same token. Merge, confirm a pull works, and only then revoke the old token.
 Pull secrets are read at pull time, so this one needs no restart.
 
 ### Recover

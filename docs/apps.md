@@ -35,6 +35,27 @@ registry ([patterns.md](patterns.md#charts-from-the-forgejo-oci-registry)).
 The FLOCI tool, raw manifests, image `floci/floci` pinned to an exact tag (it was `:latest` until
 2026-11-26), with a 5Gi PVC. LAN `floci.local`.
 
+## lx15-songbook
+
+Karaoke songbook and live party queue for the Platinum LX15. Source and image builds are in the
+private repo `aplacaba/lx15-songbook`. Raw manifests, public `songbook.watchtoken.org`, LAN
+`songbook.local`. Guests use `/`, the person with the remote uses `/operator`, and `/qr` prints the
+guest card.
+
+- **Access:** anyone can read the catalog and queue. Requests, completions and favorites need the
+  party PIN, sealed as `party-pin` in `lx15-songbook`. The plaintext is in the desktop wallet:
+  `secret-tool lookup service lx15-songbook account party-pin`. To change it, store a new value,
+  re-seal, and bump `secrets-revision`.
+- **Image:** `ghcr.io/aplacaba/lx15-songbook:<X.Y.Z>`, published by a `vX.Y.Z` tag in the app repo.
+  To upgrade, change the tag here and in [inventory.md](inventory.md).
+- **`ghcr-pull`** holds the same `read:packages` token as Famlist (wallet entry `service=famlist
+  account=ghcr-pull`, expires 2027-03-24). When you
+  [rotate it](famlist.md#rotate-the-ghcr-token), re-seal it for this namespace too.
+- **Data:** SQLite on a 1Gi PVC (`lx15-songbook-data`, reclaim `Delete`). An empty volume is seeded
+  from the image, but favorites, custom songs and the queue exist only on the volume.
+- **One replica with `Recreate`.** Live updates are published from memory, so a second pod would
+  miss them. Phones reconnect by themselves after a restart.
+
 ## watcharr
 
 Since 4.5, API clients should use `/watched?tag=<id>` in place of `/tag/:id/watched`.

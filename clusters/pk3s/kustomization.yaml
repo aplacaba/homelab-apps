@@ -16,6 +16,7 @@ resources:
   - forgejo
   - forgejo-runner
   - koito
+  - lx15-songbook
   - media
   - monitoring
   - multi-scrobbler

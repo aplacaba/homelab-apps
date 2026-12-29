@@ -92,6 +92,7 @@ Each app directory is one of two shapes. A **Helm app** has `namespace.yaml`, `h
 | `nextcloud` | File sync with MariaDB and Redis | LAN `sync.local`, public `sync.watchtoken.org` | [nextcloud.md](nextcloud.md) |
 | `cl2actual` | Bank-statement importer for Actual Budget, plus actual-http-api | LAN `cl2actual.local` only (no auth) | [cl2actual.md](cl2actual.md) |
 | `famlist` | Household movies, books, series and links | `famlist.local` on the trusted household subnet | [famlist.md](famlist.md) |
+| `lx15-songbook` | Karaoke songbook and live party queue for the Platinum LX15 | public `songbook.watchtoken.org`, LAN `songbook.local` | [apps.md](apps.md#lx15-songbook) |
 | `koito`, `multi-scrobbler` | Scrobble archive and the bridge that feeds it | LAN only | [koito.md](koito.md) |
 | `media` | Jellyfin, Immich, seerr, the *arr apps, VPN download pod (on `k3s-media`) | LAN `*.local`; friends use the Pangolin VPS | [media.md](media.md) |
 | `pangolin` | newt agent → Pangolin VPS relay | dials out | [pangolin.md](pangolin.md) |
