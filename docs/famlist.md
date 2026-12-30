@@ -71,6 +71,7 @@ Neither role has cluster-wide attributes, and `PUBLIC` can't connect to `famlist
 | `famlist-db-migration` | `FAMLIST_DB_USER`, `FAMLIST_DB_PASSWORD` | `account=famlist_migrator` |
 | `famlist-db-runtime` | `FAMLIST_DB_USER`, `FAMLIST_DB_PASSWORD` | `account=famlist_runtime` |
 | `famlist-provider` | `FAMLIST_TMDB_READ_ACCESS_TOKEN` | `account=tmdb-read-access-token` |
+| `famlist-recovery` | `FAMLIST_RECOVERY_KEY` for browser PIN recovery | `account=recovery-key` |
 | `ghcr-pull` | `.dockerconfigjson` for `ghcr.io` | `account=ghcr-pull` |
 
 The plaintext source of truth is the desktop wallet on the operator workstation, read with
@@ -99,6 +100,9 @@ seal_db famlist-db-runtime famlist_runtime
 wallet tmdb-read-access-token | jq -Rse 'select(length>0) |
   {apiVersion:"v1",kind:"Secret",metadata:{name:"famlist-provider",namespace:"famlist"},
    type:"Opaque",stringData:{FAMLIST_TMDB_READ_ACCESS_TOKEN:.}}' | seal famlist-provider
+wallet recovery-key | jq -Rse 'select(length>=12 and length<=256) |
+  {apiVersion:"v1",kind:"Secret",metadata:{name:"famlist-recovery",namespace:"famlist"},
+   type:"Opaque",stringData:{FAMLIST_RECOVERY_KEY:.}}' | seal famlist-recovery
 wallet ghcr-pull | jq -Rse 'select(length>0) |
   {apiVersion:"v1",kind:"Secret",metadata:{name:"ghcr-pull",namespace:"famlist"},
    type:"kubernetes.io/dockerconfigjson",stringData:{".dockerconfigjson":
@@ -311,6 +315,12 @@ Enabled 2026-12-24. These systemd jobs are managed on the hosts outside Flux.
   Never restore directly over a running instance.
 
 ## Access
+
+The private HTTPS route uses `famlist.watchtoken.org` on Traefik entry point `websecure`,
+the default wildcard certificate and the same `household` allowlist as the HTTP route.
+Use a LAN DNS rewrite to `192.168.254.50` only. Do not add a tunnel or public DNS record.
+Test the origin with
+`curl --resolve famlist.watchtoken.org:443:192.168.254.50 https://famlist.watchtoken.org/readyz`.
 
 Traefik matches only Host(`famlist.local`) on web and checks the socket address against
 `192.168.254.0/24`. The household confirmed this subnet is trusted. Keep guests isolated.

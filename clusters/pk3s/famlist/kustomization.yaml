@@ -8,6 +8,7 @@ resources:
   - sealedsecret-famlist-db-migration.yaml
   - sealedsecret-famlist-db-runtime.yaml
   - sealedsecret-famlist-provider.yaml
+  - sealedsecret-famlist-recovery.yaml
   - sealedsecret-ghcr-pull.yaml
   - pvc.yaml
   - service.yaml
