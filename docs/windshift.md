@@ -27,6 +27,17 @@ kubectl port-forward -n windshift deploy/windshift 8080:8080
 # open http://localhost:8080, create the admin account, then remove the block
 ```
 
+### MCP access
+
+The deployment sets `MCP_ENABLED=true`. Connect a Streamable HTTP client to
+`https://windshift.watchtoken.org/mcp` over the existing HTTPS route.
+Use OAuth or a bearer token with `mcp:access` and the scopes for the tools
+you need. Keep tokens in the client's secret store or environment.
+
+Verify that an unauthenticated POST returns 401. With authentication,
+run `initialize`, `tools/list` and a read-only call such as `list_workspaces`.
+Removing the environment flag and letting Flux restart Windshift disables MCP.
+
 ### Database
 
 - `DB_TYPE=postgres` → `POSTGRES_HOST=192.168.254.104`, `POSTGRES_USER`/

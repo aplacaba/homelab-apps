@@ -46,6 +46,8 @@ spec:
               value: https://windshift.watchtoken.org
             - name: WEBAUTHN_RP_ID
               value: windshift.watchtoken.org
+            - name: MCP_ENABLED
+              value: "true"
             - name: USE_PROXY
               value: "true"
             - name: ATTACHMENT_PATH
