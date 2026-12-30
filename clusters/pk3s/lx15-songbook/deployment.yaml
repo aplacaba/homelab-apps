@@ -37,7 +37,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: lx15-songbook
-          image: ghcr.io/aplacaba/lx15-songbook:0.2.0
+          image: ghcr.io/aplacaba/lx15-songbook:0.3.0
           ports:
             - name: http
               containerPort: 8080
