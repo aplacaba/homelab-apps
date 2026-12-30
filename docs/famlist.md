@@ -4,11 +4,11 @@ Household library for movies, books, TV series, games, links and memes. Source i
 `aplacaba/famlist`. Raw manifests in `clusters/pk3s/famlist/`, adapted from the app repo's
 `deploy/kubernetes/` (reference: its `docs/deployment.md`).
 
-**Household access** via [http://famlist.local](http://famlist.local) on the trusted LAN. See [Access](#access).
+**Household access** via [https://famlist.watchtoken.org](https://famlist.watchtoken.org) on the trusted LAN. See [Access](#access).
 
 | What | Value |
 |---|---|
-| Image | `ghcr.io/aplacaba/famlist@sha256:9b0e81ab032060e756a907862cd428878a5368e738dbc5aefd0b6ad99465964b` (1.5.0, commit `abd9519`, linux/amd64, private package). Set once, in `kustomization.yaml` under `images`, for both containers |
+| Image | `ghcr.io/aplacaba/famlist@sha256:49388e18c87bcdd55e2f2e7048992d94fb0f53d7f8656427eeae4052930fee6a` (1.6.0, commit `54df9f4`, linux/amd64, private package). Set once, in `kustomization.yaml` under `images`, for both containers |
 | Database | `famlist` on the central PostgreSQL, `192.168.254.104:5432` ([postgres.md](postgres.md)) |
 | Files | PVC `famlist-media`, 5Gi `local-path` on `k3s-master`, mounted at `/data/media`. Uploads, covers and thumbnails |
 | Service | `famlist`, port 80 → 8080, cluster-internal |
@@ -22,8 +22,13 @@ Household library for movies, books, TV series, games, links and memes. Source i
 - Non-root uid/gid 10001, read-only root filesystem, no capabilities, no Kubernetes API token. Only
   `/tmp` and `/data/media` are writable.
 - The config is a `configMapGenerator` in `kustomization.yaml`, so changing a value restarts the pod.
-- `FAMLIST_COOKIE_SECURE=false` because the address, `http://famlist.local`, is plain HTTP.
-  Set it to `true` if the app ever moves to HTTPS.
+- HTTPS uses `FAMLIST_COOKIE_SECURE=true`. Profiles stay PIN-free until members opt in.
+  `FAMLIST_UNLOCK_HOURS=12` gives each browser 12 hours from the last unlock.
+- The app reads the recovery passphrase from `famlist-recovery`. Retrieve **Famlist household PIN recovery**
+  from the operator wallet to clear a forgotten PIN via **Profiles → Unlock → Household recovery**.
+  Keep this passphrase private. The operator fallback is
+  `kubectl -n famlist exec deploy/famlist -- /usr/local/bin/famlist reset-pin --id <id>`.
+  A reset ends that profile’s sessions on every device.
 - Movie and TV lookups use the TMDB read token from the optional provider Secret. Manual entry and Open Library work without it.
 - NetworkPolicy `deny-ingress` allows only Traefik pods in the traefik namespace on TCP 8080.
   As with all k3s pod policies, the local node can still reach the pod for probes.
@@ -61,7 +66,7 @@ Neither role has cluster-wide attributes, and `PUBLIC` can't connect to `famlist
 - **Don't rerun `setup.sh` casually.** It resets both role passwords, which belong to the whole
   server, even when it is pointed at another database such as `famlist_restore`. Pass it the current
   passwords from the wallet if you need it.
-- The server offers TLS, but Famlist 1.5.0 doesn't ask for it. The login is still SCRAM; the data
+- The server offers TLS, but Famlist 1.6.0 doesn't ask for it. The login is still SCRAM; the data
   crosses the LAN unencrypted.
 
 ## Secrets
@@ -171,8 +176,8 @@ The two scripts below use Famlist's own `backup.sh` and `restore.sh`, unmodified
 version. Export it into an empty directory, save the scripts next to it and run them there with bash:
 
 ```bash
-mkdir ~/famlist-v1.5.0 && git -C ~/projects/famlist archive v1.5.0 | tar -x -C ~/famlist-v1.5.0
-cd ~/famlist-v1.5.0
+mkdir ~/famlist-v1.6.0 && git -C ~/projects/famlist archive v1.6.0 | tar -x -C ~/famlist-v1.6.0
+cd ~/famlist-v1.6.0
 ```
 
 ### Make a backup
@@ -227,7 +232,7 @@ temporary `DOCKER_CONFIG`). Run it as `bash drill.sh <stamp>`:
 set -euo pipefail
 umask 077
 stamp=$1 source=${2:-$HOME/backups/famlist}
-image=ghcr.io/aplacaba/famlist@sha256:9b0e81ab032060e756a907862cd428878a5368e738dbc5aefd0b6ad99465964b
+image=ghcr.io/aplacaba/famlist@sha256:49388e18c87bcdd55e2f2e7048992d94fb0f53d7f8656427eeae4052930fee6a
 d=famlist-drill port=55432 work=$(mktemp -d ~/.cache/famlist-drill.XXXXXX)
 admin_pw=$(openssl rand -hex 16) mig_pw=$(openssl rand -hex 16) run_pw=$(openssl rand -hex 16)
 cleanup() {
@@ -322,19 +327,20 @@ Use a LAN DNS rewrite to `192.168.254.50` only. Do not add a tunnel or public DN
 Test the origin with
 `curl --resolve famlist.watchtoken.org:443:192.168.254.50 https://famlist.watchtoken.org/readyz`.
 
-Traefik matches only Host(`famlist.local`) on web and checks the socket address against
-`192.168.254.0/24`. The household confirmed this subnet is trusted. Keep guests isolated.
-Anyone on it can switch profiles. This is plain HTTP. Do not publish a tunnel or public DNS record.
+AdGuard Home at `192.168.254.120` rewrites `famlist.watchtoken.org` to `192.168.254.50`.
+Household phones need this resolver on Wi-Fi. A public DNS server will not resolve the name.
+Workstations using a fallback DNS server can map just this host to the same IP in `/etc/hosts`.
+Use the HTTPS address to install Famlist on a phone. The new hostname has separate cookies,
+so select a profile again on first use.
 
-The LAN DNS wildcard at `192.168.254.120` resolves the name. For clients that use multicast
-DNS for .local, the master runs avahi-daemon outside Flux. In /etc/avahi/avahi-daemon.conf
-set host-name=famlist, allow-interfaces=eth0, use-ipv4=yes, use-ipv6=no and
-publish-aaaa-on-ipv4=no. Reflection is disabled. Remove the advertisement when retiring the route.
+Traefik allows the household subnet `192.168.254.0/24` on both entry points. Keep guests isolated.
+HTTP GET and HEAD requests to the new hostname and `famlist.local` redirect to HTTPS with their
+path and query. HTTP forms do not reach the app. Keep the LAN wildcard and the master's Avahi
+advertisement for old `famlist.local` bookmarks. On the master, Avahi uses host-name=famlist,
+allow-interfaces=eth0, use-ipv4=yes, use-ipv6=no and publish-aaaa-on-ipv4=no with reflection off.
 
-Use local name resolution to 192.168.254.50. For a DNS-independent test run
-`curl --resolve famlist.local:80:192.168.254.50 http://famlist.local/readyz`.
-A request via the Traefik ClusterIP from an ordinary pod must receive 403 even with a forged
-X-Forwarded-For header. Direct pod access from another namespace must fail.
+Check `curl -fsS https://famlist.watchtoken.org/readyz` on the LAN. A request via Traefik from an
+ordinary pod must still receive 403. Direct access from another namespace must fail.
 
 The shared Traefik LoadBalancer uses externalTrafficPolicy Local to preserve client addresses.
 Use the master for external traffic. NodePorts on nodes without a Traefik endpoint no longer

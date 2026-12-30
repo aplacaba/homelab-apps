@@ -2,6 +2,11 @@
 
 ## Request paths
 
+[Famlist](famlist.md#access) uses private HTTPS. AdGuard Home resolves `famlist.watchtoken.org`
+to the master on the LAN, and Traefik serves the default wildcard certificate. The household
+allowlist applies before HTTP redirects and HTTPS requests. Keep this hostname out of public
+DNS and the Cloudflare tunnel.
+
 | Path | Route | TLS |
 |---|---|---|
 | **LAN** `*.local` | `/etc/hosts` → `http://192.168.254.50:30080` → Traefik `web` | none (plain HTTP) |
@@ -78,7 +83,7 @@ Any other public request gets a 404 from the tunnel. To publish an app, add its 
   §2.8.
 - **Public SSH skips Traefik.** It's set up in `terraform/tunnel.tf`. Don't add a Traefik TCP
   entryPoint for it.
-- **Apps that need HTTPS have no LAN route.** Windshift (CORS rejects plain-HTTP origins) is reached
+- **Some apps use public HTTPS even on the LAN.** Windshift (CORS rejects plain-HTTP origins) is reached
   on LAN through its public HTTPS hostname.
 - **Some apps are LAN-only on purpose.** Don't add tunnel or DNS entries for `koito.*` or
   `scrobbler.*` (they have no auth), or for the `*.local` media apps.

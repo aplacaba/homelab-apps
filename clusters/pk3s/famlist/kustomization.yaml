@@ -15,11 +15,11 @@ resources:
   - ingressroute.yaml
   - deployment.yaml
 
-# Famlist 1.5.0. Pins both the migrate initContainer and the app.
+# Famlist 1.6.0. Pins both the migrate initContainer and the app.
 images:
   - name: famlist
     newName: ghcr.io/aplacaba/famlist
-    digest: sha256:9b0e81ab032060e756a907862cd428878a5368e738dbc5aefd0b6ad99465964b
+    digest: sha256:49388e18c87bcdd55e2f2e7048992d94fb0f53d7f8656427eeae4052930fee6a
 
 # Rendered with a content-hash suffix, so a config change restarts the pod.
 configMapGenerator:
@@ -33,7 +33,6 @@ configMapGenerator:
       - FAMLIST_DB_NAME=famlist
       - FAMLIST_MEDIA_ROOT=/data/media
       - FAMLIST_CATALOG_TIMEOUT_SECONDS=5
-      # The route will be plain HTTP (http://famlist.local). Browsers drop
-      # Secure cookies there, so nobody could stay on a profile.
-      - FAMLIST_COOKIE_SECURE=false
+      - FAMLIST_COOKIE_SECURE=true
+      - FAMLIST_UNLOCK_HOURS=12
       - TZ=Asia/Manila

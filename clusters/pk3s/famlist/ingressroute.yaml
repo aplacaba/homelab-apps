@@ -9,6 +9,18 @@ spec:
       - 192.168.254.0/24
 ---
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: famlist-https
+  namespace: famlist
+spec:
+  redirectRegex:
+    regex: '^http://[^/]+(.*)$'
+    replacement: 'https://famlist.watchtoken.org${1}'
+    permanent: false
+---
+# Old bookmarks and HTTP links redirect. Never forward a plaintext form to the app.
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: famlist
@@ -18,12 +30,13 @@ spec:
     - web
   routes:
     - kind: Rule
-      match: Host(`famlist.local`)
+      match: (Host(`famlist.local`) || Host(`famlist.watchtoken.org`)) && (Method(`GET`) || Method(`HEAD`))
       middlewares:
         - name: household
+        - name: famlist-https
       services:
-        - name: famlist
-          port: 80
+        - name: noop@internal
+          kind: TraefikService
 ---
 # Private DNS only. The default Traefik TLSStore covers *.watchtoken.org.
 apiVersion: traefik.io/v1alpha1
