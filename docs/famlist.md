@@ -1,14 +1,15 @@
 # Famlist
 
-Household library for movies, books, TV series, games, links and memes. Source in the private repo
-`aplacaba/famlist`. Raw manifests in `clusters/pk3s/famlist/`, adapted from the app repo's
-`deploy/kubernetes/` (reference: its `docs/deployment.md`).
+Household library for movies, books, TV series, games, links, memes and places, with dated family
+visits and CSV exports. Source in the private repo `aplacaba/famlist`. Raw manifests in
+`clusters/pk3s/famlist/`, adapted from the app repo's `deploy/kubernetes/` (reference: its
+`docs/deployment.md`).
 
 **Household access** via [https://famlist.watchtoken.org](https://famlist.watchtoken.org) on the trusted LAN. See [Access](#access).
 
 | What | Value |
 |---|---|
-| Image | `ghcr.io/aplacaba/famlist@sha256:49388e18c87bcdd55e2f2e7048992d94fb0f53d7f8656427eeae4052930fee6a` (1.6.0, commit `54df9f4`, linux/amd64, private package). Set once, in `kustomization.yaml` under `images`, for both containers |
+| Image | `ghcr.io/aplacaba/famlist@sha256:4a90fa9bf89bef45598bdfac66ec26f48d70ab3cf9936184b53df769f6cd0f06` (1.7.0, commit `e0f63f5`, linux/amd64, private package). Set once, in `kustomization.yaml` under `images`, for both containers |
 | Database | `famlist` on the central PostgreSQL, `192.168.254.104:5432` ([postgres.md](postgres.md)) |
 | Files | PVC `famlist-media`, 5Gi `local-path` on `k3s-master`, mounted at `/data/media`. Uploads, covers and thumbnails |
 | Service | `famlist`, port 80 → 8080, cluster-internal |
@@ -66,7 +67,7 @@ Neither role has cluster-wide attributes, and `PUBLIC` can't connect to `famlist
 - **Don't rerun `setup.sh` casually.** It resets both role passwords, which belong to the whole
   server, even when it is pointed at another database such as `famlist_restore`. Pass it the current
   passwords from the wallet if you need it.
-- The server offers TLS, but Famlist 1.6.0 doesn't ask for it. The login is still SCRAM; the data
+- The server offers TLS, but Famlist 1.7.0 doesn't ask for it. The login is still SCRAM; the data
   crosses the LAN unencrypted.
 
 ## Secrets
@@ -176,8 +177,8 @@ The two scripts below use Famlist's own `backup.sh` and `restore.sh`, unmodified
 version. Export it into an empty directory, save the scripts next to it and run them there with bash:
 
 ```bash
-mkdir ~/famlist-v1.6.0 && git -C ~/projects/famlist archive v1.6.0 | tar -x -C ~/famlist-v1.6.0
-cd ~/famlist-v1.6.0
+mkdir ~/famlist-v1.7.0 && git -C ~/projects/famlist archive v1.7.0 | tar -x -C ~/famlist-v1.7.0
+cd ~/famlist-v1.7.0
 ```
 
 ### Make a backup
@@ -232,7 +233,7 @@ temporary `DOCKER_CONFIG`). Run it as `bash drill.sh <stamp>`:
 set -euo pipefail
 umask 077
 stamp=$1 source=${2:-$HOME/backups/famlist}
-image=ghcr.io/aplacaba/famlist@sha256:49388e18c87bcdd55e2f2e7048992d94fb0f53d7f8656427eeae4052930fee6a
+image=ghcr.io/aplacaba/famlist@sha256:4a90fa9bf89bef45598bdfac66ec26f48d70ab3cf9936184b53df769f6cd0f06
 d=famlist-drill port=55432 work=$(mktemp -d ~/.cache/famlist-drill.XXXXXX)
 admin_pw=$(openssl rand -hex 16) mig_pw=$(openssl rand -hex 16) run_pw=$(openssl rand -hex 16)
 cleanup() {
