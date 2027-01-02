@@ -51,7 +51,6 @@ Media Deployments (LinuxServer builds updated 2026-12-25):
 |---|---|
 | jellyfin | `version-12.4ubu2604` |
 | seerr | v3.5.2 |
-| shelfmark | v1.9.1 |
 | immich valkey | 9.2 |
 | flaresolverr | v3.5.2 |
 | sonarr | `4.0.20.3014-ls10` |
@@ -82,4 +81,4 @@ and the data on them.
 | windshift | `windshift-data` (local-path) | 5Gi |
 | nextcloud | `nextcloud-nextcloud` / `data-nextcloud-mariadb-0` / `redis-data-nextcloud-redis-master-0` | 100Gi / 8Gi / 5Gi |
 | monitoring | prometheus / loki / grafana / alertmanager | 20Gi / 10Gi / 5Gi / 5Gi |
-| media | `immich-library` plus ten 2Gi app-config PVCs (media-local-path) | 200Gi + 20Gi |
+| media | `immich-library` plus nine 2Gi app-config PVCs (media-local-path) | 200Gi + 18Gi |

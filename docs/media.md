@@ -21,7 +21,6 @@ through Cloudflare.
 | prowlarr | prowlarr.local | indexer hub, syncs to sonarr, radarr and lidarr |
 | bazarr | bazarr.local | subtitles |
 | qbittorrent / sabnzbd | *.local | inside the VPN'd `download` pod (gluetun sidecar) |
-| shelfmark | shelfmark.local | book and audiobook search and requests (`ghcr.io/calibrain/shelfmark`, Standard image) |
 | flaresolverr | none | `http://flaresolverr:8191` ClusterIP, Prowlarr's proxy for Cloudflare-protected indexers |
 
 ## How it fits together
@@ -67,7 +66,7 @@ then restore chart 0.13.4 and image v3.4.2 and remove the replica override.
 
 Offline config archives for the December 25 media upgrades are in `~/backups/media-2026-12-25/<app>.tgz` on the operator workstation. Stop the affected Deployment through Git before restoring its config. The download clients share one Deployment and have separate archives.
 
-Shelfmark 1.9.1 uses the `v1.9.1` image tag. Its offline config backup is in `~/backups/routine-2026-12-25/shelfmark.tgz` on the operator workstation.
+Shelfmark was removed on 2027-01-02. Its offline config archive is `~/backups/routine-2027-01-02/shelfmark-config.tgz` on the operator workstation. Books remain under `/home/new-media/Media/books` on k3s-media.
 
 Never go back to `:latest` or floating tags. Until 2026-11-26, the *arr apps, qbittorrent,
 sabnzbd, flaresolverr and floci tracked `:latest` (gluetun `v3`) with `imagePullPolicy: Always`,
@@ -90,7 +89,7 @@ To bump an image:
    matches `skopeo inspect --raw docker://<image>:<tag> | sha256sum`.
 
 Any change to the image string restarts the pod, even re-pinning the same digest. The *arr and
-`download` Deployments use `maxSurge: 0` / `maxUnavailable: 1`, like seerr and shelfmark. The old
+`download` Deployments use `maxSurge: 0` / `maxUnavailable: 1`, like seerr. The old
 pod is told to stop before the new one is created, but the controller doesn't wait for it to
 finish, so they still overlap for up to 30s while the old one shuts down (seen in the 2026-11-26
 rollout: SIGTERM at 07:50:58, new containers up at 07:51:00–02). Only `strategy: Recreate` waits.
@@ -164,22 +163,6 @@ registered, and the daily availability sync logged `An admin is not configured.`
 
 Restart the pod afterwards so `schedule.ts` registers the Jellyfin jobs. The seerr config backup is
 `/home/backups/seerr/seerr-config-pre-fix.tgz`.
-
-## Shelfmark
-
-- **Memory limit is 1.5Gi**, not the roughly 2Gi upstream recommends. The Standard image bundles
-  Chromium to get past Cloudflare on Direct Download sources. Typical sessions work, since problems
-  start around 1Gi. If you see `403 detected; switching to bypasser` followed by `No download URL
-  found` in a loop, raise the limit and lower another app's (for example immich ML 3Gi → 2Gi), or
-  switch to the Lite image with an external FlareSolverr.
-- **It runs as non-root:** `runAsUser: 1000`, `runAsGroup: 1000`, `runAsNonRoot: true`,
-  `fsGroup: 1000`. It isn't an LSIO image, so there's no PUID/PGID. The entrypoint needs writable
-  `/tmp/shelfmark`, `/config` and HOME, which fsGroup covers. The TZ env is accepted, but
-  `/etc/localtime` doesn't change in non-root mode (only cosmetic).
-- **It's a manual search and request tool.** It doesn't watch authors, series or new releases
-  (upstream doesn't plan to). Downloads go to `INGEST_DIR=/data/books`. Indexers and download
-  clients are configured in its UI. The 2Gi `shelfmark-config` PVC uses `media-local-path`, so if
-  it's removed from the kustomization, the config is lost.
 
 ## Indexers and FlareSolverr
 

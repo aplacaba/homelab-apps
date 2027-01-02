@@ -8,7 +8,6 @@ resources:
   - namespace.yaml
   - sealedsecret-gluetun.yaml
   - sealedsecret-postgres.yaml
-  - sealedsecret-shelfmark-qbittorrent.yaml
   - helmrepository-immich-oci.yaml
   - pvc-immich-library.yaml
   - helmrelease-immich.yaml
@@ -34,10 +33,6 @@ resources:
   - pvc-lidarr-config.yaml
   - service-lidarr.yaml
   - ingressroute-lidarr.yaml
-  - deployment-shelfmark.yaml
-  - pvc-shelfmark-config.yaml
-  - service-shelfmark.yaml
-  - ingressroute-shelfmark.yaml
   - deployment-prowlarr.yaml
   - pvc-prowlarr-config.yaml
   - service-prowlarr.yaml
