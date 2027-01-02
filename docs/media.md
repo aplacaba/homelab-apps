@@ -64,7 +64,7 @@ then restore chart 0.13.4 and image v3.4.2 and remove the replica override.
 
 ## Image pinning and bumps
 
-Offline config archives for the December 25 media upgrades are in `~/backups/media-2026-12-25/<app>.tgz` on the operator workstation. Stop the affected Deployment through Git before restoring its config. The download clients share one Deployment and have separate archives.
+Offline config archives for the January 2 media upgrades are in `~/backups/routine-2027-01-02/<app>-config.tgz` on the operator workstation. Stop the affected Deployment through Git before restoring its config. The download clients share one Deployment and have separate archives.
 
 Shelfmark was removed on 2027-01-02. Its offline config archive is `~/backups/routine-2027-01-02/shelfmark-config.tgz` on the operator workstation. Books remain under `/home/new-media/Media/books` on k3s-media.
 
