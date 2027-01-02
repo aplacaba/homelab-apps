@@ -42,8 +42,8 @@ through Cloudflare.
   sealed secret. Extensions are pre-installed: vector 0.8.6, vchord 1.1.1
   (`shared_preload_libraries=vchord.so`), cube, earthdistance. The immich server limit is 1.5Gi
   (1Gi runs out of memory during migrations).
-- **Memory budget:** the node has 16G and nothing is overcommitted (pod limits total about
-  14.6Gi). Raising one app's limit means lowering another's (usually immich ML, 3Gi → 2Gi).
+- **Memory budget:** the node has 16G. After Shelfmark removal, node-wide pod limits total about
+  13.7Gi (87%). Check `kubectl describe node k3s-media` before increasing limits.
 - **Migration staging backups** are in `/home/backups/media-migration` on the node (configs tar,
   immich dump, immich library tar).
 
