@@ -13,6 +13,8 @@ Everything is in `clusters/pk3s/monitoring/` (plus `flux-monitoring/`). Grafana 
 
 ## Notes
 
+- Chart 97.3.1 omits the default bearer token on HTTP control-plane scrapes. Verify target health after upgrading. Grafana and Prometheus versions are unchanged from 96.9.5.
+
 - 96.9.5 fixes Grafana sidecar credential forwarding (GHSA-w924-56xw-8jfv). Keep the chart defaults for reload credentials. Alertmanager now uses a distroless image. The offline Grafana backup before this upgrade is `~/backups/grafana/pre-kps-96.9.5/data.tgz`.
 
 - **Grafana admin credentials are a SealedSecret** (`sealedsecret-grafana-admin.yaml`, keys
