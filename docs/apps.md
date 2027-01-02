@@ -5,7 +5,7 @@ Apps that need only a few notes. Bigger apps have their own doc (see the
 
 ## actual-budget
 
-The offline PVC backup before 26.12.0 is `~/backups/routine-2026-12-25/actual-budget.tgz` on the operator workstation.
+The offline PVC backup before 27.1.0 is `~/backups/routine-2027-01-02/actual-budget-data.tgz` on the operator workstation.
 
 Actual Budget, a personal finance app. Raw manifests, LAN `budget.local`, public
 `budget.watchtoken.org`. The SQLite DB and user files are on one 2Gi `local-path` PVC

@@ -6,7 +6,7 @@ metadata:
   labels:
     app: koito
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -20,7 +20,7 @@ spec:
       terminationGracePeriodSeconds: 10
       containers:
         - name: koito
-          image: gabehf/koito:v0.3.2
+          image: gabehf/koito:v0.3.3
           ports:
             - containerPort: 4110
               name: http

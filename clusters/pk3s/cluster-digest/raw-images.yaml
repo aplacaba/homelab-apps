@@ -1,11 +1,11 @@
 - name: actual-budget
-  image: actualbudget/actual-server:26.12.0
+  image: actualbudget/actual-server:27.1.0
   ns: actual-budget
 - name: cloudflared
   image: cloudflare/cloudflared:2026.12.2
   ns: cloudflared
 - name: koito
-  image: gabehf/koito:v0.3.2
+  image: gabehf/koito:v0.3.3
   ns: koito
 - name: multi-scrobbler
   image: foxxmd/multi-scrobbler:0.21.7
@@ -17,7 +17,7 @@
   image: ghcr.io/windshiftapp/windshift:v0.9.6
   ns: windshift
 - name: floci
-  image: floci/floci:2.7.0
+  image: floci/floci:2.8.0
   ns: floci
 - name: jellyfin
   image: lscr.io/linuxserver/jellyfin:version-12.4ubu2604
