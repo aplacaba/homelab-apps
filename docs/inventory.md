@@ -58,7 +58,7 @@ Media Deployments (LinuxServer builds updated 2027-01-02):
 | lidarr | `3.1.6.5079-ls55` |
 | prowlarr | `3.2.1.5871-ls175` |
 | bazarr | `v1.6.3-ls380` |
-| download pod | gluetun v3.41.3, qbittorrent `5.3.2_v2.1.3-ls496`, sabnzbd `5.2.0-ls289` |
+| download pod | gluetun v3.41.4, qbittorrent `5.3.2_v2.1.3-ls498`, sabnzbd `5.2.1-ls291` |
 
 ## Persistent volumes
 
