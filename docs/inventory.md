@@ -39,7 +39,7 @@ If this page and the manifests disagree, the manifests in `clusters/pk3s/` are r
 | famlist | 1.7.0 (pinned by digest) |
 | floci | 2.8.0 |
 | koito | 0.3.3 |
-| lx15-songbook | 0.5.0 |
+| lx15-songbook | 0.6.0 |
 | multi-scrobbler | 0.21.7 |
 | watcharr | v4.6.1 |
 | windshift | 0.9.6 |
